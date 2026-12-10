@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard | IOC Extractor</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #e5e7eb;
+        }
+
+        header {
+            background: #111c32;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 1px solid #263550;
+        }
+
+        header h1 {
+            color: #38bdf8;
+            margin: 0;
+            font-size: 32px;
+        }
+
+        header p {
+            color: #94a3b8;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 40px auto;
+        }
+
+        .panel {
+            background: #162238;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid #293a56;
+        }
+
+        h2 {
+            color: #38bdf8;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 14px;
+            margin: 15px 0;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background: #0b1120;
+            color: white;
+            font-size: 15px;
+            resize: vertical;
+        }
+
+        button {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        .ioc-result {
+            background: #0b1120;
+            padding: 15px;
+            margin: 12px 0;
+            border-left: 4px solid #38bdf8;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .ioc-result h3 {
+            color: #38bdf8;
+            margin-top: 0;
+        }
+
+        .error {
+            color: #f87171;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>PhishGuard</h1>
+    <p>Detect. Analyse. Investigate.</p>
+</header>
+
+<div class="container">
+
+    <div class="panel">
+        <h2>IOC Extractor</h2>
+
+        <p>
+            Paste investigation text to extract Indicators of Compromise.
+        </p>
+
+        <form method="POST">
+            <textarea
+                name="ioc_text"
+                placeholder="Paste logs, alerts or investigation text here..."
+                required
+            >{{ submitted_text }}</textarea>
+
+            <button type="submit">Extract IOCs</button>
+        </form>
+
+        <p><a href="/">← Back to URL Analyzer</a></p>
+        <p><a href="/email">← Back to Email Analyzer</a></p>
+    </div>
+
+    {% if result %}
+
+        {% if result.error %}
+
+            <div class="panel">
+                <p class="error">{{ result.error }}</p>
+            </div>
+
+        {% else %}
+
+            <div class="panel">
+                <h2>IOC Extraction Results</h2>
+
+                <p>
+                    <strong>Total Indicators Extracted:</strong>
+                    {{ total_iocs }}
+                </p>
+            </div>
+
+            {% for title, key in categories %}
+
+                <div class="panel">
+                    <h2>{{ title }}</h2>
+
+                    {% if result[key] %}
+
+                        {% for item in result[key] %}
+
+                            <div class="ioc-result">
+                                {{ item }}
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p>No indicators found.</p>
+
+                    {% endif %}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+<footer>
+    <p>PhishGuard | Cybersecurity Portfolio Project</p>
+</footer>
+
+</body>
+</html>

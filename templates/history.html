@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard | Investigation History</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 18px;
+            background: #0b1120;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        h1 {
+            color: #38bdf8;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+        }
+
+        .panel {
+            margin-top: 25px;
+            padding: 25px;
+            background: #172033;
+            border: 1px solid #29364c;
+            border-radius: 12px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #29364c;
+            white-space: nowrap;
+        }
+
+        th {
+            color: #38bdf8;
+            background: #0b1120;
+        }
+
+        td {
+            color: #cbd5e1;
+        }
+
+        .empty {
+            padding: 25px;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .links {
+            margin-top: 25px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🛡️ PhishGuard</h1>
+
+    <h2>Investigation History</h2>
+
+    <p class="subtitle">
+        Review previously saved security investigations.
+    </p>
+
+    <div class="panel">
+
+        <h3>Recent Investigations</h3>
+
+        {% if records %}
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Analysis Type</th>
+                        <th>Indicator / Data</th>
+                        <th>Risk Score</th>
+                        <th>Risk Level</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                    <tr>
+                        <td>{{ record.id }}</td>
+                        <td>{{ record.analysis_type }}</td>
+                        <td>{{ record.submitted_data }}</td>
+                        <td>{{ record.risk_score }}</td>
+                        <td>{{ record.risk_level }}</td>
+                        <td>{{ record.created_at }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+            No investigation records found.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="links">
+        <a href="/">← URL Analyzer</a>
+        &nbsp; | &nbsp;
+        <a href="/email">Email Analyzer</a>
+        &nbsp; | &nbsp;
+        <a href="/ioc">IOC Extractor</a>
+        &nbsp; | &nbsp;
+        <a href="/virustotal">VirusTotal</a>
+    </div>
+
+</div>
+
+</body>
+</html>

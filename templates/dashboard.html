@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard | SOC Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #0b1120;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #94a3b8;
+        }
+
+        .section-title {
+            margin: 30px 0 15px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: #172033;
+            border: 1px solid #29364c;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-top: 0;
+        }
+
+        .number {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0 0;
+        }
+
+        .blue { color: #38bdf8; }
+        .red { color: #f87171; }
+        .yellow { color: #fbbf24; }
+        .green { color: #4ade80; }
+
+        .modules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .module {
+            display: block;
+            background: #172033;
+            border: 1px solid #29364c;
+            border-radius: 12px;
+            padding: 22px;
+            color: #e2e8f0;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .module:hover {
+            border-color: #38bdf8;
+            transform: translateY(-3px);
+        }
+
+        .module h3 {
+            color: #38bdf8;
+            margin-top: 0;
+        }
+
+        .module p {
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+
+        .panel {
+            background: #172033;
+            border: 1px solid #29364c;
+            border-radius: 12px;
+            padding: 22px;
+            margin-top: 20px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #29364c;
+        }
+
+        th {
+            color: #38bdf8;
+            background: #0b1120;
+        }
+
+        td {
+            color: #cbd5e1;
+            overflow-wrap: anywhere;
+        }
+
+        .history-link {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #0284c7;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .history-link:hover {
+            background: #0369a1;
+        }
+
+        .empty {
+            color: #94a3b8;
+            padding: 20px 0;
+        }
+
+        footer {
+            margin-top: 35px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>🛡️ PhishGuard</h1>
+        <h2>SOC Investigation Dashboard</h2>
+        <p>Detect. Analyse. Investigate.</p>
+    </header>
+
+    <h2 class="section-title">Investigation Overview</h2>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>Total Investigations</h3>
+            <p class="number blue">{{ total_investigations }}</p>
+        </div>
+
+        <div class="card">
+            <h3>High Risk</h3>
+            <p class="number red">{{ high_risk }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Medium Risk</h3>
+            <p class="number yellow">{{ medium_risk }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Low Risk</h3>
+            <p class="number green">{{ low_risk }}</p>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">Analysis Modules</h2>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>URL Analyses</h3>
+            <p class="number blue">{{ url_count }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Email Analyses</h3>
+            <p class="number blue">{{ email_count }}</p>
+        </div>
+
+        <div class="card">
+            <h3>IOC Extractions</h3>
+            <p class="number blue">{{ ioc_count }}</p>
+        </div>
+
+        <div class="card">
+            <h3>VirusTotal Lookups</h3>
+            <p class="number blue">{{ virustotal_count }}</p>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">Investigation Tools</h2>
+
+    <div class="modules">
+
+        <a href="/" class="module">
+            <h3>URL Analyzer</h3>
+            <p>Inspect URLs for suspicious indicators and calculate risk scores.</p>
+        </a>
+
+        <a href="/email" class="module">
+            <h3>Email Analyzer</h3>
+            <p>Examine email content for suspicious phrases, addresses and links.</p>
+        </a>
+
+        <a href="/ioc" class="module">
+            <h3>IOC Extractor</h3>
+            <p>Extract IP addresses, domains, URLs, emails and file hashes.</p>
+        </a>
+
+        <a href="/virustotal" class="module">
+            <h3>VirusTotal Intelligence</h3>
+            <p>Look up indicators using external threat intelligence.</p>
+        </a>
+
+    </div>
+
+    <h2 class="section-title">Recent Investigations</h2>
+
+    <div class="panel">
+
+        {% if recent_records %}
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Analysis Type</th>
+                        <th>Indicator / Data</th>
+                        <th>Risk Score</th>
+                        <th>Risk Level</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in recent_records %}
+                    <tr>
+                        <td>{{ record.id }}</td>
+                        <td>{{ record.analysis_type }}</td>
+                        <td>{{ record.submitted_data }}</td>
+                        <td>{{ record.risk_score }}</td>
+                        <td>{{ record.risk_level }}</td>
+                        <td>{{ record.created_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p class="empty">No investigations available yet.</p>
+
+        {% endif %}
+
+    </div>
+
+    <a href="/history" class="history-link">
+        View All Investigation History
+    </a>
+
+    <footer>
+        PhishGuard | Cybersecurity Portfolio Project
+    </footer>
+
+</div>
+
+</body>
+</html>

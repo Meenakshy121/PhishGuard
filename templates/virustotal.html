@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard | Threat Intelligence</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 18px;
+            background: #0b1120;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 30px auto;
+        }
+
+        .header {
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #94a3b8;
+        }
+
+        .panel {
+            background: #172033;
+            border: 1px solid #29364c;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            background: #0b1120;
+            border: 1px solid #475569;
+            border-radius: 7px;
+            color: white;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 13px 22px;
+            background: #0284c7;
+            border: none;
+            border-radius: 7px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            padding: 20px;
+            border-radius: 10px;
+            background: #0b1120;
+            border: 1px solid #29364c;
+        }
+
+        .stat h3 {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-top: 0;
+        }
+
+        .stat p {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .malicious { color: #f87171; }
+        .suspicious { color: #fbbf24; }
+        .undetected { color: #60a5fa; }
+        .harmless { color: #4ade80; }
+
+        .details {
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+
+        .notice {
+            margin-top: 20px;
+            padding: 15px;
+            background: #29243a;
+            border-left: 4px solid #a78bfa;
+            border-radius: 6px;
+            color: #ddd6fe;
+            line-height: 1.6;
+        }
+
+        .error {
+            color: #f87171;
+        }
+
+        .success {
+            color: #4ade80;
+        }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🛡️ PhishGuard</h1>
+        <p>Threat Intelligence | VirusTotal Integration</p>
+    </div>
+
+    <div class="panel">
+
+        <h2>Indicator Investigation</h2>
+
+        <p>Investigate an IP address, domain, URL or file hash.</p>
+
+        <form method="POST">
+
+            <label for="indicator_type">Indicator Type</label>
+
+            <select name="indicator_type" id="indicator_type" required>
+                <option value="ip">IP Address</option>
+                <option value="domain">Domain</option>
+                <option value="url">URL</option>
+                <option value="hash">File Hash</option>
+            </select>
+
+            <label for="indicator">Enter Indicator</label>
+
+            <input
+                type="text"
+                name="indicator"
+                id="indicator"
+                placeholder="Example: 8.8.8.8"
+                required
+            >
+
+            <button type="submit">Investigate Indicator</button>
+
+        </form>
+
+    </div>
+
+    {% if result %}
+
+    <div class="panel">
+
+        {% if result.error %}
+
+            <h2 class="error">Lookup Error</h2>
+            <p>{{ result.error }}</p>
+
+        {% else %}
+
+            <h2 class="success">Threat Intelligence Report</h2>
+
+            <div class="details">
+                <p><strong>Indicator:</strong> {{ result.indicator }}</p>
+                <p><strong>Type:</strong> {{ result.indicator_type }}</p>
+                <p><strong>Report Status:</strong> {{ result.status }}</p>
+                <p><strong>Community Reputation:</strong> {{ result.reputation }}</p>
+            </div>
+
+            <h3>Detection Statistics</h3>
+
+            <div class="grid">
+
+                <div class="stat">
+                    <h3>Malicious</h3>
+                    <p class="malicious">{{ result.malicious }}</p>
+                </div>
+
+                <div class="stat">
+                    <h3>Suspicious</h3>
+                    <p class="suspicious">{{ result.suspicious }}</p>
+                </div>
+
+                <div class="stat">
+                    <h3>Undetected</h3>
+                    <p class="undetected">{{ result.undetected }}</p>
+                </div>
+
+                <div class="stat">
+                    <h3>Harmless</h3>
+                    <p class="harmless">{{ result.harmless }}</p>
+                </div>
+
+            </div>
+
+            <div class="notice">
+                <strong>SOC Analyst Note:</strong>
+                Detection results are based on external VirusTotal
+                intelligence. They are not a guarantee that an indicator
+                is safe or malicious. Investigate additional context
+                before making a security decision.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+    <p>
+        <a href="/">← Back to URL Analyzer</a>
+        &nbsp; | &nbsp;
+        <a href="/email">Email Analyzer</a>
+        &nbsp; | &nbsp;
+        <a href="/ioc">IOC Extractor</a>
+    </p>
+
+</div>
+
+</body>
+</html>

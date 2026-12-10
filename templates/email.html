@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard | Email Analyzer</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #e5e7eb;
+        }
+
+        header {
+            background: #111c32;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 1px solid #263550;
+        }
+
+        header h1 {
+            color: #38bdf8;
+            margin: 0;
+            font-size: 32px;
+        }
+
+        header p {
+            color: #94a3b8;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 40px auto;
+        }
+
+        .panel {
+            background: #162238;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid #293a56;
+        }
+
+        h2 {
+            color: #38bdf8;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 14px;
+            margin: 15px 0;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background: #0b1120;
+            color: white;
+            font-size: 15px;
+            resize: vertical;
+        }
+
+        button {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        .risk {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .High {
+            color: #f87171;
+        }
+
+        .Medium {
+            color: #fbbf24;
+        }
+
+        .Low {
+            color: #4ade80;
+        }
+
+        .finding {
+            background: #0b1120;
+            padding: 15px;
+            margin: 12px 0;
+            border-left: 4px solid #38bdf8;
+            border-radius: 5px;
+        }
+
+        .error {
+            color: #f87171;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>PhishGuard</h1>
+    <p>Detect. Analyse. Investigate.</p>
+</header>
+
+<div class="container">
+
+    <div class="panel">
+        <h2>Email Security Analyzer</h2>
+
+        <p>Paste email content below to identify suspicious indicators.</p>
+
+        <form method="POST">
+            <textarea
+                name="email_text"
+                placeholder="Paste email content here..."
+                required
+            >{{ submitted_email }}</textarea>
+
+            <button type="submit">Analyse Email</button>
+        </form>
+
+        <p><a href="/">← Back to URL Analyzer</a></p>
+    </div>
+
+    {% if result %}
+
+        {% if result.error %}
+
+            <div class="panel">
+                <p class="error">{{ result.error }}</p>
+            </div>
+
+        {% else %}
+
+            <div class="panel">
+                <h2>Email Analysis Results</h2>
+
+                <p>
+                    <strong>Extracted Email Addresses:</strong>
+                </p>
+
+                {% if result.email_addresses %}
+                    {% for address in result.email_addresses %}
+                        <p>{{ address }}</p>
+                    {% endfor %}
+                {% else %}
+                    <p>No email addresses found.</p>
+                {% endif %}
+
+                <p><strong>Extracted URLs:</strong></p>
+
+                {% if result.urls %}
+                    {% for url in result.urls %}
+                        <p>{{ url }}</p>
+                    {% endfor %}
+                {% else %}
+                    <p>No URLs found.</p>
+                {% endif %}
+
+                <p>
+                    <strong>Total Findings:</strong>
+                    {{ result.total_findings }}
+                </p>
+
+                <p class="risk">
+                    Risk Score: {{ result.risk_score }}/100
+                </p>
+
+                <p class="risk">
+                    Risk Level:
+                    <span class="{{ result.risk_level.split()[0] }}">
+                        {{ result.risk_level }}
+                    </span>
+                </p>
+            </div>
+
+            <div class="panel">
+                <h2>Detection Findings</h2>
+
+                {% if result.findings %}
+
+                    {% for finding in result.findings %}
+
+                        <div class="finding">
+                            <h3>{{ finding.indicator }}</h3>
+
+                            <p>
+                                <strong>Severity:</strong>
+                                {{ finding.severity }}
+                            </p>
+
+                            <p>{{ finding.explanation }}</p>
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>No suspicious indicators detected by the current rules.</p>
+
+                {% endif %}
+            </div>
+
+            <div class="panel">
+                <h2>Risk Scoring Details</h2>
+
+                {% for item in result.scoring_details %}
+
+                    <p>
+                        {{ item.indicator }}
+                        — {{ item.points }} points
+                    </p>
+
+                {% endfor %}
+            </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+<footer>
+    <p>PhishGuard | Cybersecurity Portfolio Project</p>
+</footer>
+
+</body>
+</html>
