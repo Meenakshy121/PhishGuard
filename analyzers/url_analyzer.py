@@ -23,6 +23,18 @@ TRUSTED_BRANDS = {
     "apple": "apple.com"
 }
 
+# These words are weak indicators individually.
+# Multiple indicators together deserve further investigation.
+SUSPICIOUS_KEYWORDS = {
+    "login",
+    "verify",
+    "account",
+    "password",
+    "update",
+    "secure",
+    "banking"
+}
+
 
 def analyze_url(url):
 
@@ -41,16 +53,15 @@ def analyze_url(url):
     try:
         parsed = urlparse(url)
         hostname = parsed.hostname
+        port = parsed.port
 
         if not hostname:
             return {"error": "Invalid URL hostname."}
 
-        port = parsed.port
-
     except ValueError:
         return {"error": "Invalid URL format or port."}
 
-    domain = hostname.lower()
+    domain = hostname.lower().rstrip(".")
 
     def add_finding(indicator, severity, explanation):
         findings.append({
@@ -60,6 +71,7 @@ def analyze_url(url):
         })
 
     # 1. IP address detection
+
     try:
         ipaddress.ip_address(domain)
         is_ip = True
@@ -70,50 +82,68 @@ def analyze_url(url):
         add_finding(
             "IP address used in URL",
             "High",
-            "The URL uses an IP address instead of a domain name."
+            "The URL uses an IP address instead of a domain name. "
+            "This can occur in suspicious links and requires investigation."
         )
 
     # 2. URL shortener detection
-    if domain in URL_SHORTENERS:
+
+    if any(
+        domain == shortener or domain.endswith("." + shortener)
+        for shortener in URL_SHORTENERS
+    ):
         add_finding(
             "URL shortener detected",
             "Medium",
-            "Shortened URLs can hide their final destination."
+            "The URL uses a shortening service that hides the final destination."
         )
 
-    # 3. HTTP detection
+    # 3. HTTP connection detection
+
     if parsed.scheme.lower() == "http":
         add_finding(
             "Unencrypted HTTP connection",
             "Low",
-            "The URL uses HTTP instead of HTTPS."
+            "The URL uses HTTP instead of HTTPS. "
+            "The connection does not provide HTTPS transport encryption."
         )
 
-    # 4. Suspicious keywords
-    suspicious_keywords = [
-        "login", "verify", "account",
-        "password", "update", "secure", "banking"
-    ]
+    # 4. Suspicious keyword combination detection
+    # A single word such as 'secure' or 'login' is not enough
+    # to classify a URL as suspicious.
 
-    for keyword in suspicious_keywords:
-        if keyword in url.lower():
-            add_finding(
-                f"Suspicious keyword: {keyword}",
-                "Low",
-                f"The URL contains the keyword '{keyword}'."
-            )
+    hostname_keywords = set(
+        re.findall(r"[a-z0-9]+", domain)
+    )
+
+    matched_keywords = sorted(
+        hostname_keywords.intersection(SUSPICIOUS_KEYWORDS)
+    )
+
+    if len(matched_keywords) >= 2:
+        keyword_list = ", ".join(matched_keywords)
+
+        add_finding(
+            "Multiple suspicious keywords in hostname",
+            "Medium",
+            "The hostname contains multiple security-related words: "
+            f"{keyword_list}. This combination requires further review."
+        )
 
     # 5. URL encoding detection
+
     if re.search(r"%[0-9a-fA-F]{2}", url):
         if unquote(url) != url:
             add_finding(
                 "URL encoding detected",
                 "Low",
-                "The URL contains encoded characters requiring review."
+                "The URL contains encoded characters. "
+                "Encoded content may require further inspection."
             )
 
     # 6. Unusual port detection
-    if port and port not in [80, 443]:
+
+    if port is not None and port not in [80, 443]:
         add_finding(
             f"Unusual port: {port}",
             "Medium",
@@ -121,6 +151,7 @@ def analyze_url(url):
         )
 
     # 7. @ symbol detection
+
     if "@" in parsed.netloc:
         add_finding(
             "URL contains @ symbol",
@@ -128,42 +159,56 @@ def analyze_url(url):
             "User-information syntax may disguise the actual hostname."
         )
 
-    # 8. Excessive subdomains
+    # 8. Excessive subdomain detection
+
     if not is_ip:
         labels = domain.split(".")
 
-        if len(labels) > 3:
+        if len(labels) > 4:
             add_finding(
                 "Excessive subdomains",
                 "Low",
-                "The hostname contains more than one subdomain label."
+                "The hostname contains multiple nested subdomains "
+                "that may require additional investigation."
             )
 
     # 9. Punycode detection
+
     if "xn--" in domain:
         add_finding(
             "Punycode domain detected",
             "Medium",
-            "The domain uses internationalized encoding and needs review."
+            "The domain contains internationalized encoding. "
+            "Review it for possible character impersonation."
         )
 
     # 10. Misleading brand-domain detection
+
     if not is_ip:
         for brand, legitimate_domain in TRUSTED_BRANDS.items():
 
-            if brand in domain:
-                if (
-                    domain != legitimate_domain
-                    and not domain.endswith("." + legitimate_domain)
-                ):
-                    add_finding(
-                        f"Possible misleading {brand} domain",
-                        "High",
-                        "A known brand name appears in a hostname "
-                        "that does not match its legitimate domain."
-                    )
+            brand_pattern = rf"(?<![a-z0-9]){re.escape(brand)}(?![a-z0-9])"
+
+            brand_present = re.search(
+                brand_pattern,
+                domain
+            )
+
+            legitimate_host = (
+                domain == legitimate_domain
+                or domain.endswith("." + legitimate_domain)
+            )
+
+            if brand_present and not legitimate_host:
+                add_finding(
+                    f"Possible misleading {brand} domain",
+                    "High",
+                    f"The hostname contains the brand name '{brand}' "
+                    "but does not belong to its recognized domain."
+                )
 
     # 11. Calculate risk score
+
     risk_result = calculate_risk(findings)
 
     return {

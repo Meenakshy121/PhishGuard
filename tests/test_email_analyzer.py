@@ -2,86 +2,128 @@
 from analyzers.email_analyzer import analyze_email
 
 
-sample_emails = [
-
-    """
+def test_email_address_extraction():
+    email = """
     From: security@gmail.com
-
-    Subject: Urgent Account Verification
-
-    Your account suspended due to unusual activity.
-    Please verify your account immediately.
-
-    Click here: http://example.com/verify
-    """,
-
+    Reply-To: admin@example.com
     """
-    From: support@company.com
-
-    Subject: Meeting Reminder
-
-    Hello,
-
-    This is a reminder about our scheduled team meeting tomorrow.
-
-    Regards,
-    Support Team
-    """,
-
-    """
-    From: admin@example.com
-
-    Subject: Payment Failed
-
-    Your payment failed.
-    Confirm your identity immediately.
-
-    Visit https://xn--pple-43d.com/login
-    """
-]
-
-
-for number, email in enumerate(sample_emails, start=1):
-
-    print("\n" + "=" * 60)
-    print(f"PHISHGUARD EMAIL ANALYSIS - TEST {number}")
-    print("=" * 60)
 
     result = analyze_email(email)
 
-    if "error" in result:
-        print("Error:", result["error"])
-        continue
+    assert "security@gmail.com" in result["email_addresses"]
+    assert "admin@example.com" in result["email_addresses"]
 
-    print("\nExtracted Email Addresses:")
 
-    for address in result["email_addresses"]:
-        print("-", address)
+def test_duplicate_email_addresses_are_removed():
+    email = """
+    From: admin@example.com
+    Contact: admin@example.com
+    """
 
-    print("\nExtracted URLs:")
+    result = analyze_email(email)
 
-    for url in result["urls"]:
-        print("-", url)
+    assert result["email_addresses"].count("admin@example.com") == 1
 
-    print("\nTotal Findings:", result["total_findings"])
 
-    for finding in result["findings"]:
-        print("\nIndicator:", finding["indicator"])
-        print("Severity:", finding["severity"])
-        print("Explanation:", finding["explanation"])
+def test_url_extraction():
+    email = """
+    Hello,
+    Visit https://example.com and http://test.com
+    """
 
-    print("\nRISK ASSESSMENT")
-    print("------------------------------")
+    result = analyze_email(email)
 
-    print("Risk Score:", result["risk_score"], "/ 100")
-    print("Risk Level:", result["risk_level"])
+    assert "https://example.com" in result["urls"]
+    assert "http://test.com" in result["urls"]
 
-    print("\nScoring Details:")
 
-    for item in result["scoring_details"]:
-        print(
-            item["indicator"],
-            "|",
-            item["points"],
-            "points"
-        )
+def test_suspicious_keyword_detection():
+    email = "Urgent! Please verify your account immediately."
+
+    result = analyze_email(email)
+
+    indicators = [
+        finding["indicator"]
+        for finding in result["findings"]
+    ]
+
+    assert "Suspicious keyword: urgent" in indicators
+    assert "Suspicious keyword: verify your account" in indicators
+
+
+def test_http_link_detection():
+    email = "Please visit http://example.com"
+
+    result = analyze_email(email)
+
+    indicators = [
+        finding["indicator"]
+        for finding in result["findings"]
+    ]
+
+    assert "Unencrypted HTTP link" in indicators
+
+
+def test_punycode_link_detection():
+    email = "Visit https://xn--pple-43d.com/login"
+
+    result = analyze_email(email)
+
+    indicators = [
+        finding["indicator"]
+        for finding in result["findings"]
+    ]
+
+    assert "Punycode link detected" in indicators
+
+
+def test_free_email_provider_detection():
+    email = "From: security@gmail.com"
+
+    result = analyze_email(email)
+
+    indicators = [
+        finding["indicator"]
+        for finding in result["findings"]
+    ]
+
+    assert "Free email provider detected" in indicators
+
+
+def test_normal_email():
+    email = """
+    From: support@company.com
+    Subject: Meeting Reminder
+
+    Hello,
+    This is a reminder about our scheduled team meeting tomorrow.
+    Regards,
+    Support Team
+    """
+
+    result = analyze_email(email)
+
+    assert "error" not in result
+    assert result["risk_score"] == 0
+    assert result["risk_level"] == "Low Risk"
+
+
+def test_empty_email():
+    result = analyze_email("")
+
+    assert "error" in result
+
+
+def test_invalid_email_input():
+    result = analyze_email(None)
+
+    assert "error" in result
+
+
+def test_risk_assessment_fields():
+    result = analyze_email("Urgent! Verify your account.")
+
+    assert "risk_score" in result
+    assert "risk_level" in result
+    assert "scoring_details" in result
+    assert 0 <= result["risk_score"] <= 100

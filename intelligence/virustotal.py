@@ -1,7 +1,10 @@
 
 import os
+import re
 import base64
 import ipaddress
+from urllib.parse import urlsplit
+
 import requests
 
 
@@ -28,6 +31,24 @@ def get_headers():
     }
 
 
+def is_valid_domain(domain):
+
+    if not isinstance(domain, str):
+        return False
+
+    if len(domain) > 253:
+        return False
+
+    domain_pattern = (
+        r"^(?=.{1,253}$)"
+        r"(?:[A-Za-z0-9]"
+        r"(?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+"
+        r"[A-Za-z]{2,63}$"
+    )
+
+    return bool(re.fullmatch(domain_pattern, domain))
+
+
 def get_report(indicator_type, indicator):
 
     endpoints = {
@@ -43,43 +64,68 @@ def get_report(indicator_type, indicator):
     if not isinstance(indicator, str) or not indicator.strip():
         return {"error": "Please provide a valid indicator."}
 
-    indicator = indicator.strip()
+    original_indicator = indicator.strip()
 
-    # Encode URLs using URL-safe Base64
+    if len(original_indicator) > 2048:
+        return {"error": "Indicator is too long."}
+
+    resource_id = original_indicator
+
+    # Validate and encode URL
     if indicator_type == "url":
-        indicator = base64.urlsafe_b64encode(
-            indicator.encode("utf-8")
+
+        try:
+            parsed = urlsplit(original_indicator)
+
+            if (
+                parsed.scheme.lower() not in ["http", "https"]
+                or not parsed.hostname
+                or parsed.username is not None
+                or parsed.password is not None
+                or any(char.isspace() for char in original_indicator)
+            ):
+                return {"error": "Invalid URL."}
+
+            # Validate port syntax if a port is supplied
+            _ = parsed.port
+
+        except ValueError:
+            return {"error": "Invalid URL."}
+
+        resource_id = base64.urlsafe_b64encode(
+            original_indicator.encode("utf-8")
         ).decode("utf-8").rstrip("=")
 
-    # Validate IP addresses
+    # Validate IP address
     elif indicator_type == "ip":
+
         try:
-            ipaddress.ip_address(indicator)
+            resource_id = str(ipaddress.ip_address(original_indicator))
         except ValueError:
             return {"error": "Invalid IP address."}
 
-    # Basic domain validation
+    # Validate domain
     elif indicator_type == "domain":
-        if (
-            "://" in indicator
-            or "/" in indicator
-            or " " in indicator
-            or "." not in indicator
-        ):
-            return {"error": "Please provide a domain without a URL path."}
+
+        if not is_valid_domain(original_indicator):
+            return {"error": "Invalid domain name."}
+
+        resource_id = original_indicator.lower()
 
     # Validate MD5, SHA-1 and SHA-256 hashes
     elif indicator_type == "hash":
+
         if (
-            len(indicator) not in [32, 40, 64]
-            or any(char not in "0123456789abcdefABCDEF"
-                   for char in indicator)
+            len(original_indicator) not in [32, 40, 64]
+            or not re.fullmatch(r"[0-9a-fA-F]+", original_indicator)
         ):
             return {"error": "Invalid MD5, SHA-1 or SHA-256 hash."}
 
+        resource_id = original_indicator.lower()
+
     endpoint = endpoints[indicator_type]
 
-    api_url = f"{VT_BASE_URL}/{endpoint}/{indicator}"
+    api_url = f"{VT_BASE_URL}/{endpoint}/{resource_id}"
 
     try:
 
@@ -90,34 +136,36 @@ def get_report(indicator_type, indicator):
         )
 
         if response.status_code == 404:
-            return {
-                "error": "No existing VirusTotal report found."
-            }
+            return {"error": "No existing VirusTotal report found."}
 
         if response.status_code == 401:
-            return {
-                "error": "Invalid VirusTotal API key."
-            }
+            return {"error": "Invalid VirusTotal API key."}
 
         if response.status_code == 403:
-            return {
-                "error": "API access denied. Check your API permissions."
-            }
+            return {"error": "API access denied. Check your API permissions."}
 
         if response.status_code == 429:
-            return {
-                "error": "VirusTotal API rate limit reached."
-            }
+            return {"error": "VirusTotal API rate limit reached."}
 
         response.raise_for_status()
 
-        data = response.json().get("data", {})
-        attributes = data.get("attributes", {})
+        data = response.json()
+
+        if not isinstance(data, dict):
+            return {"error": "Unexpected VirusTotal API response."}
+
+        attributes = data.get("data", {}).get("attributes", {})
+
+        if not isinstance(attributes, dict):
+            return {"error": "Invalid VirusTotal report format."}
 
         stats = attributes.get("last_analysis_stats", {})
 
+        if not isinstance(stats, dict):
+            stats = {}
+
         return {
-            "indicator": indicator,
+            "indicator": original_indicator,
             "indicator_type": indicator_type,
             "reputation": attributes.get("reputation"),
             "analysis_stats": stats,

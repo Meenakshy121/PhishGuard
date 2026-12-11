@@ -1,315 +1,1779 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PhishGuard | SOC Dashboard</title>
+    <title>PhishGuard | SOC Command Centre</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        * {
+        :root {
+            --bg-void: #030711;
+            --bg-navy: #060d1c;
+            --surface-glass: rgba(10, 21, 40, 0.72);
+            --surface-glass-hover: rgba(14, 29, 54, 0.88);
+            --surface-elevated: rgba(7, 15, 30, 0.92);
+            --border-subtle: rgba(56, 189, 248, 0.16);
+            --border-glow: rgba(0, 240, 255, 0.48);
+
+            --accent-cyan: #00f0ff;
+            --accent-blue: #2563eb;
+            --accent-electric: #38bdf8;
+
+            --status-high: #ff3b6b;
+            --status-high-bg: rgba(255, 59, 107, 0.12);
+            --status-medium: #ffb020;
+            --status-medium-bg: rgba(255, 176, 32, 0.12);
+            --status-low: #10b981;
+            --status-low-bg: rgba(16, 185, 129, 0.12);
+
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --sidebar-width: 280px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
         body {
-            margin: 0;
-            padding: 25px;
-            background: #0b1120;
-            color: #e2e8f0;
-            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
         }
 
-        .container {
-            max-width: 1150px;
-            margin: auto;
+        /* ==========================================================================
+           FUTURISTIC CYBERSECURITY NETWORK & CIRCUIT BACKGROUND (PURE CSS + SVG)
+           ========================================================================== */
+        .cyber-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background:
+                radial-gradient(circle at 15% 12%, rgba(37, 99, 235, 0.22) 0%, transparent 42%),
+                radial-gradient(circle at 88% 20%, rgba(0, 240, 255, 0.14) 0%, transparent 38%),
+                radial-gradient(circle at 50% 95%, rgba(14, 116, 144, 0.18) 0%, transparent 48%),
+                linear-gradient(180deg, #030711 0%, #060e1f 55%, #02050c 100%);
         }
 
-        header {
-            margin-bottom: 30px;
+        .cyber-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image:
+                linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+                linear-gradient(to right, rgba(0, 240, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.025) 1px, transparent 1px);
+            background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+            mask-image: radial-gradient(ellipse at 55% 40%, black 45%, transparent 95%);
+            -webkit-mask-image: radial-gradient(ellipse at 55% 40%, black 45%, transparent 95%);
         }
 
-        header h1 {
-            color: #38bdf8;
+        .cyber-network-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.42;
+            background-repeat: repeat;
+            background-size: 640px 640px;
+            background-image: url("data:image/svg+xml,%3Csvg width='640' height='640' viewBox='0 0 640 640' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2300f0ff' stroke-width='1' stroke-opacity='0.14'%3E%3Cpath d='M0 80 H140 L180 120 H320 L360 80 H640'/%3E%3Cpath d='M0 320 H90 L130 280 H260 L300 320 H480 L520 360 H640'/%3E%3Cpath d='M0 540 H200 L240 500 H420 L460 540 H640'/%3E%3Cpath d='M120 0 V160 L160 200 V420 L120 460 V640'/%3E%3Cpath d='M440 0 V110 L400 150 V340 L440 380 V640'/%3E%3Cline x1='180' y1='120' x2='260' y2='280' stroke-dasharray='3 5'/%3E%3Cline x1='320' y1='120' x2='400' y2='150' stroke-dasharray='3 5'/%3E%3Cline x1='300' y1='320' x2='420' y2='500' stroke-dasharray='3 5'/%3E%3C/g%3E%3Cg fill='%2300f0ff' fill-opacity='0.35'%3E%3Ccircle cx='180' cy='120' r='2.5'/%3E%3Ccircle cx='320' cy='120' r='2.5'/%3E%3Ccircle cx='260' cy='280' r='3'/%3E%3Ccircle cx='400' cy='150' r='2.5'/%3E%3Ccircle cx='480' cy='320' r='2.5'/%3E%3Ccircle cx='240' cy='500' r='3'/%3E%3Ccircle cx='420' cy='500' r='2.5'/%3E%3C/g%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='0.3' stroke-width='1'%3E%3Ccircle cx='260' cy='280' r='7'/%3E%3Ccircle cx='240' cy='500' r='7'/%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* ==========================================================================
+           LAYOUT SHELL
+           ========================================================================== */
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ==========================================================================
+           SIDEBAR NAVIGATION
+           ========================================================================== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: rgba(4, 10, 22, 0.88);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-right: 1px solid var(--border-subtle);
+            box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45);
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 50;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 4px 8px 28px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+            margin-bottom: 22px;
+        }
+
+        .brand-emblem {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(0, 240, 255, 0.22));
+            border: 1px solid rgba(0, 240, 255, 0.45);
+            box-shadow: 0 0 24px rgba(0, 240, 255, 0.22), inset 0 0 12px rgba(0, 240, 255, 0.2);
+            color: var(--accent-cyan);
+            flex-shrink: 0;
+        }
+
+        .brand-emblem svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .brand-title-wrap {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: -0.6px;
+            line-height: 1.1;
+            color: var(--text-primary);
+        }
+
+        .brand-title span {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+        }
+
+        .brand-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.4px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        .nav-section {
+            margin-bottom: 22px;
+        }
+
+        .nav-group-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 1.6px;
+            color: var(--text-muted);
+            padding: 0 12px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 14px;
+            margin-bottom: 6px;
+            border-radius: var(--radius-md);
+            font-size: 15.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            transition: all 0.22s ease;
+            position: relative;
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            flex-shrink: 0;
+            opacity: 0.85;
+            transition: transform 0.22s ease, opacity 0.22s ease;
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            background: rgba(56, 189, 248, 0.08);
+            border-color: rgba(56, 189, 248, 0.2);
+        }
+
+        .nav-item:hover svg {
+            opacity: 1;
+            color: var(--accent-cyan);
+        }
+
+        .nav-item.active {
+            color: var(--accent-cyan);
+            font-weight: 600;
+            background: linear-gradient(90deg, rgba(0, 240, 255, 0.14) 0%, rgba(37, 99, 235, 0.06) 100%);
+            border-color: rgba(0, 240, 255, 0.35);
+            box-shadow: 0 4px 20px rgba(0, 240, 255, 0.08);
+        }
+
+        .nav-item.active::before {
+            content: "";
+            position: absolute;
+            left: -1px;
+            top: 22%;
+            bottom: 22%;
+            width: 3px;
+            border-radius: 0 4px 4px 0;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 12px var(--accent-cyan);
+        }
+
+        .nav-item.active svg {
+            opacity: 1;
+            color: var(--accent-cyan);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 18px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(155deg, rgba(13, 28, 54, 0.85), rgba(6, 14, 28, 0.92));
+            border: 1px solid var(--border-subtle);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+
+        .node-status-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
             margin-bottom: 8px;
         }
 
-        header p {
-            color: #94a3b8;
+        .pulse-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--status-low);
+            box-shadow: 0 0 12px var(--status-low);
+            position: relative;
+        }
+
+        .pulse-indicator::after {
+            content: "";
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1px solid var(--status-low);
+            animation: pulseRing 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.7); opacity: 0.9; }
+            80%, 100% { transform: scale(1.9); opacity: 0; }
+        }
+
+        .sidebar-footer p {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        /* ==========================================================================
+           MAIN WORKSPACE
+           ========================================================================== */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            max-width: 1760px;
+            padding: 36px 44px 48px;
+        }
+
+        .soc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+            margin-bottom: 34px;
+        }
+
+        .soc-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1.8px;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .soc-eyebrow::before {
+            content: "";
+            width: 18px;
+            height: 2px;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 8px var(--accent-cyan);
+        }
+
+        .soc-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(32px, 3.2vw, 44px);
+            font-weight: 700;
+            letter-spacing: -1px;
+            line-height: 1.15;
+            color: var(--text-primary);
+        }
+
+        .soc-subtitle {
+            font-size: 16.5px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            max-width: 680px;
+        }
+
+        .soc-status-cluster {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding-top: 6px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #34d399;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.12);
+        }
+
+        .status-pill .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 10px #34d399;
+        }
+
+        .env-badge {
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: var(--surface-glass);
+            border: 1px solid var(--border-subtle);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            backdrop-filter: blur(12px);
+        }
+
+        .section-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 16px;
+            margin: 36px 0 18px;
+        }
+
+        .section-bar:first-of-type {
+            margin-top: 0;
         }
 
         .section-title {
-            margin: 30px 0 15px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 23px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        .grid {
+        .section-title::before {
+            content: "";
+            width: 4px;
+            height: 20px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, var(--accent-cyan), var(--accent-blue));
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        .section-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* ==========================================================================
+           KPI METRIC CARDS
+           ========================================================================== */
+        .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
         }
 
-        .card {
-            background: #172033;
-            border: 1px solid #29364c;
+        .kpi-card {
+            position: relative;
+            overflow: hidden;
+            padding: 26px 26px 24px;
+            border-radius: var(--radius-lg);
+            background: var(--surface-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .kpi-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--card-accent), transparent);
+            opacity: 0.75;
+        }
+
+        .kpi-card::after {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -40px;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: var(--card-accent);
+            filter: blur(60px);
+            opacity: 0.16;
+            pointer-events: none;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--card-accent);
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), 0 0 28px rgba(0, 240, 255, 0.12);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .kpi-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14.5px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .kpi-icon-box {
+            width: 44px;
+            height: 44px;
             border-radius: 12px;
-            padding: 22px;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--card-accent);
         }
 
-        .card h3 {
-            color: #94a3b8;
+        .kpi-icon-box svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .kpi-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 46px;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -1.5px;
+            color: var(--card-accent);
+            margin: 18px 0 10px;
+            text-shadow: 0 0 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .kpi-caption {
+            font-size: 14.5px;
+            color: var(--text-secondary);
+        }
+
+        /* ==========================================================================
+           ANALYTICS SECTION (RISK DISTRIBUTION + MODULE ACTIVITY)
+           ========================================================================== */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        .glass-panel {
+            height: 100%;
+            padding: 28px;
+            border-radius: var(--radius-lg);
+            background: var(--surface-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+        }
+
+        .panel-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .panel-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            color: var(--accent-cyan);
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.22);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .risk-stack-bar {
+            display: flex;
+            height: 14px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            margin-bottom: 28px;
+            padding: 2px;
+            gap: 3px;
+        }
+
+        .stack-segment {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.5s ease;
+        }
+
+        .risk-item {
+            margin-bottom: 22px;
+        }
+
+        .risk-item:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .risk-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 9px;
+        }
+
+        .risk-label-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .risk-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--bar-color);
+            box-shadow: 0 0 10px var(--bar-color);
+        }
+
+        .risk-stats {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .risk-stats span {
+            color: var(--text-secondary);
             font-size: 14px;
-            margin-top: 0;
+            font-weight: 400;
+            margin-left: 6px;
         }
 
-        .number {
-            font-size: 32px;
-            font-weight: bold;
-            margin: 10px 0 0;
+        .progress-track {
+            width: 100%;
+            height: 11px;
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        .blue { color: #38bdf8; }
-        .red { color: #f87171; }
-        .yellow { color: #fbbf24; }
-        .green { color: #4ade80; }
+        .progress-fill {
+            height: 100%;
+            width: var(--fill-width);
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.15), var(--bar-color));
+            background-color: var(--bar-color);
+            border-radius: 999px;
+            box-shadow: 0 0 14px var(--bar-color);
+            transition: width 0.6s ease;
+        }
 
-        .modules {
+        .panel-footnote {
+            margin-top: auto;
+            padding-top: 20px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        .module-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+            justify-content: space-between;
+        }
+
+        .module-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 18px;
+            border-radius: var(--radius-md);
+            background: rgba(6, 14, 28, 0.65);
+            border: 1px solid rgba(56, 189, 248, 0.12);
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .module-item:hover {
+            border-color: rgba(0, 240, 255, 0.35);
+            background: rgba(12, 26, 50, 0.82);
+        }
+
+        .module-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .module-badge-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
+            place-items: center;
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.22);
+            color: var(--accent-cyan);
         }
 
-        .module {
-            display: block;
-            background: #172033;
-            border: 1px solid #29364c;
-            border-radius: 12px;
-            padding: 22px;
-            color: #e2e8f0;
-            text-decoration: none;
-            transition: 0.2s;
+        .module-badge-icon svg {
+            width: 20px;
+            height: 20px;
         }
 
-        .module:hover {
-            border-color: #38bdf8;
-            transform: translateY(-3px);
+        .module-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
         }
 
-        .module h3 {
-            color: #38bdf8;
-            margin-top: 0;
+        .module-sub {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
         }
 
-        .module p {
-            color: #94a3b8;
-            line-height: 1.5;
+        .module-metric {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            padding: 4px 12px;
+            border-radius: 8px;
+            background: rgba(0, 240, 255, 0.07);
+            border: 1px solid rgba(0, 240, 255, 0.18);
         }
 
-        .panel {
-            background: #172033;
-            border: 1px solid #29364c;
-            border-radius: 12px;
-            padding: 22px;
-            margin-top: 20px;
+        /* ==========================================================================
+           INVESTIGATION WORKSPACE (4 CLICKABLE TOOL CARDS)
+           ========================================================================== */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
         }
 
-        .table-wrapper {
+        .tool-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 26px;
+            border-radius: var(--radius-lg);
+            background: var(--surface-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: all 0.25s ease;
+            overflow: hidden;
+        }
+
+        .tool-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top right, rgba(0, 240, 255, 0.12), transparent 65%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            background: var(--surface-glass-hover);
+            border-color: var(--border-glow);
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48), 0 0 26px rgba(0, 240, 255, 0.16);
+        }
+
+        .tool-card:hover::before {
+            opacity: 1;
+        }
+
+        .tool-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tool-icon-wrap {
+            width: 50px;
+            height: 50px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(0, 240, 255, 0.15));
+            border: 1px solid rgba(0, 240, 255, 0.32);
+            color: var(--accent-cyan);
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.12);
+        }
+
+        .tool-icon-wrap svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .tool-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        .tool-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tool-card p {
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            margin-bottom: 22px;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tool-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13.5px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: var(--accent-cyan);
+            position: relative;
+            z-index: 1;
+            transition: gap 0.2s ease;
+        }
+
+        .tool-card:hover .tool-cta {
+            gap: 12px;
+            text-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
+        }
+
+        /* ==========================================================================
+           RECENT INVESTIGATIONS TABLE (STRUCTURED, SCANNABLE SOC AUDIT LOG)
+           ========================================================================== */
+        .table-card {
+            border-radius: var(--radius-lg);
+            background: var(--surface-glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 16px 24px;
+            background: rgba(6, 15, 31, 0.85);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+        }
+
+        .table-toolbar-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .table-toolbar-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 8px var(--accent-cyan);
+        }
+
+        .table-toolbar-right {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            color: var(--accent-electric);
+        }
+
+        .table-responsive {
+            width: 100%;
             overflow-x: auto;
         }
 
-        table {
+        .soc-table {
             width: 100%;
-            border-collapse: collapse;
+            min-width: 960px;
+            border-collapse: separate;
+            border-spacing: 0;
             text-align: left;
+            table-layout: fixed;
         }
 
-        th, td {
-            padding: 14px 12px;
-            border-bottom: 1px solid #29364c;
+        .soc-table col.col-w-id { width: 8%; }
+        .soc-table col.col-w-type { width: 16%; }
+        .soc-table col.col-w-indicator { width: 38%; }
+        .soc-table col.col-w-score { width: 11%; }
+        .soc-table col.col-w-level { width: 13%; }
+        .soc-table col.col-w-date { width: 14%; }
+
+        .soc-table thead {
+            background: rgba(7, 18, 36, 0.94);
         }
 
-        th {
-            color: #38bdf8;
-            background: #0b1120;
+        .soc-table th {
+            padding: 15px 18px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+            white-space: nowrap;
         }
 
-        td {
-            color: #cbd5e1;
-            overflow-wrap: anywhere;
+        .soc-table th.num-col,
+        .soc-table td.num-col {
+            text-align: right;
         }
 
-        .history-link {
+        .soc-table th.center-col,
+        .soc-table td.center-col {
+            text-align: center;
+        }
+
+        .soc-table td {
+            padding: 16px 18px;
+            font-size: 14.5px;
+            color: var(--text-primary);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.08);
+            vertical-align: middle;
+        }
+
+        .soc-table tbody tr {
+            background: transparent;
+            transition: background 0.18s ease;
+        }
+
+        .soc-table tbody tr:nth-child(even) {
+            background: rgba(15, 31, 58, 0.24);
+        }
+
+        .soc-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .soc-table tbody tr:hover {
+            background: rgba(0, 240, 255, 0.06);
+        }
+
+        .col-id {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            white-space: nowrap;
+        }
+
+        .id-pill {
             display: inline-block;
-            margin-top: 25px;
-            padding: 12px 20px;
-            background: #0284c7;
-            color: white;
-            text-decoration: none;
-            border-radius: 7px;
+            padding: 4px 9px;
+            border-radius: 6px;
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.2);
         }
 
-        .history-link:hover {
-            background: #0369a1;
+        .col-type {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        .empty {
-            color: #94a3b8;
-            padding: 20px 0;
+        .indicator-box {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #cbd5e1;
+            background: rgba(3, 8, 18, 0.7);
+            border: 1px solid rgba(56, 189, 248, 0.13);
+            border-radius: 8px;
+            padding: 9px 12px;
+            max-width: 100%;
+            max-height: 136px;
+            overflow-y: auto;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.3) transparent;
         }
 
-        footer {
-            margin-top: 35px;
-            color: #64748b;
+        .indicator-box::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .indicator-box::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.32);
+            border-radius: 999px;
+        }
+
+        .score-chip {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: rgba(148, 163, 184, 0.08);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            white-space: nowrap;
+        }
+
+        .col-date {
+            font-family: 'JetBrains Mono', monospace;
             font-size: 13px;
+            color: var(--text-secondary);
+            white-space: nowrap;
         }
 
-        @media (max-width: 600px) {
-            body {
-                padding: 15px;
+        .severity-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .severity-badge::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        .sev-high {
+            color: var(--status-high);
+            background: var(--status-high-bg);
+            border: 1px solid rgba(255, 59, 107, 0.35);
+        }
+
+        .sev-medium {
+            color: var(--status-medium);
+            background: var(--status-medium-bg);
+            border: 1px solid rgba(255, 176, 32, 0.35);
+        }
+
+        .sev-low {
+            color: var(--status-low);
+            background: var(--status-low-bg);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .sev-neutral {
+            color: var(--accent-electric);
+            background: rgba(56, 189, 248, 0.09);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+        }
+
+        .empty-table-state {
+            padding: 52px 24px;
+            text-align: center;
+            font-size: 15.5px;
+            color: var(--text-secondary);
+        }
+
+        .table-footer-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .table-audit-note {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .btn-history {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 22px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--accent-blue), #0284c7);
+            border: 1px solid rgba(0, 240, 255, 0.45);
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            box-shadow: 0 8px 24px rgba(2, 132, 199, 0.32);
+            transition: all 0.22s ease;
+        }
+
+        .btn-history:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(0, 240, 255, 0.35);
+            border-color: var(--accent-cyan);
+        }
+
+        .btn-history svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .soc-footer {
+            margin-top: 52px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(56, 189, 248, 0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* ==========================================================================
+           RESPONSIVE BREAKPOINTS
+           ========================================================================== */
+        @media (max-width: 1320px) {
+            .main-content {
+                padding: 30px 28px 42px;
+            }
+
+            .kpi-grid,
+            .workspace-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 920px) {
+            .app-shell {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 20px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-subtle);
+            }
+
+            .brand-header {
+                padding-bottom: 16px;
+                margin-bottom: 14px;
+            }
+
+            .nav-section {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 10px;
+            }
+
+            .nav-group-label {
+                width: 100%;
+                margin-bottom: 4px;
+                padding: 0 4px;
+            }
+
+            .nav-item {
+                margin-bottom: 0;
+                padding: 10px 14px;
+                font-size: 14.5px;
+            }
+
+            .sidebar-footer {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 26px 20px 40px;
+            }
+
+            .soc-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 580px) {
+            .kpi-grid,
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-value {
+                font-size: 38px;
+            }
+
+            .soc-footer {
+                flex-direction: column;
+                align-items: flex-start;
             }
         }
     </style>
 </head>
-
 <body>
 
-<div class="container">
+    <div class="cyber-backdrop"></div>
+    <div class="cyber-grid"></div>
+    <div class="cyber-network-layer"></div>
 
-    <header>
-        <h1>🛡️ PhishGuard</h1>
-        <h2>SOC Investigation Dashboard</h2>
-        <p>Detect. Analyse. Investigate.</p>
-    </header>
+    <div class="app-shell">
 
-    <h2 class="section-title">Investigation Overview</h2>
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <div class="brand-header">
+                <div class="brand-emblem" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                </div>
+                <div class="brand-title-wrap">
+                    <div class="brand-title">Phish<span>Guard</span></div>
+                    <div class="brand-tag">Threat Defense SOC</div>
+                </div>
+            </div>
 
-    <div class="grid">
+            <div class="nav-section">
+                <div class="nav-group-label">Command Centre</div>
+                <a href="/dashboard" class="nav-item active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                    Dashboard
+                </a>
+            </div>
 
-        <div class="card">
-            <h3>Total Investigations</h3>
-            <p class="number blue">{{ total_investigations }}</p>
-        </div>
+            <div class="nav-section">
+                <div class="nav-group-label">Investigation Modules</div>
+                <a href="/" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    URL Analyzer
+                </a>
+                <a href="/email" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                    </svg>
+                    Email Analyzer
+                </a>
+                <a href="/ioc" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="4 17 10 11 4 5"/>
+                        <line x1="12" y1="19" x2="20" y2="19"/>
+                    </svg>
+                    IOC Extractor
+                </a>
+                <a href="/virustotal" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                        <polyline points="2 17 12 22 22 17"/>
+                        <polyline points="2 12 12 17 22 12"/>
+                    </svg>
+                    VirusTotal
+                </a>
+            </div>
 
-        <div class="card">
-            <h3>High Risk</h3>
-            <p class="number red">{{ high_risk }}</p>
-        </div>
+            <div class="nav-section">
+                <div class="nav-group-label">Audit & Logs</div>
+                <a href="/history" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    Investigation History
+                </a>
+            </div>
 
-        <div class="card">
-            <h3>Medium Risk</h3>
-            <p class="number yellow">{{ medium_risk }}</p>
-        </div>
+            <div class="sidebar-footer">
+                <div class="node-status-header">
+                    <span class="pulse-indicator"></span>
+                    SOC Telemetry Active
+                </div>
+                <p>
+                    PhishGuard phishing detection and threat intelligence workspace. All detection engines operational.
+                </p>
+            </div>
+        </aside>
 
-        <div class="card">
-            <h3>Low Risk</h3>
-            <p class="number green">{{ low_risk }}</p>
-        </div>
+        <!-- MAIN WORKSPACE -->
+        <main class="main-content">
 
+            <!-- 2. SOC COMMAND CENTRE HEADING & SYSTEM STATUS -->
+            <header class="soc-header">
+                <div>
+                    <div class="soc-eyebrow">Security Operations / Threat Monitoring</div>
+                    <h1 class="soc-title">SOC Command Centre</h1>
+                    <p class="soc-subtitle">
+                        Centralized phishing detection, indicator extraction, and threat telemetry across active security investigations.
+                    </p>
+                </div>
+
+                <div class="soc-status-cluster">
+                    <div class="status-pill">
+                        <span class="dot"></span>
+                        SYSTEM ONLINE
+                    </div>
+                    <div class="env-badge">NODE: PHISHGUARD-CORE</div>
+                </div>
+            </header>
+
+            <!-- 3. TOTAL INVESTIGATIONS, HIGH, MEDIUM, LOW RISK METRIC CARDS -->
+            <div class="section-bar">
+                <h2 class="section-title">Investigation Overview</h2>
+                <span class="section-meta">LIVE DATABASE METRICS</span>
+            </div>
+
+            <section class="kpi-grid">
+                <article class="kpi-card" style="--card-accent: var(--accent-cyan);">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Total Investigations</span>
+                        <div class="kpi-icon-box" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-value">{{ total_investigations }}</div>
+                    <div class="kpi-caption">All recorded security analyses</div>
+                </article>
+
+                <article class="kpi-card" style="--card-accent: var(--status-high);">
+                    <div class="kpi-header">
+                        <span class="kpi-label">High Risk</span>
+                        <div class="kpi-icon-box" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-value">{{ high_risk }}</div>
+                    <div class="kpi-caption">Critical malicious indicators flagged</div>
+                </article>
+
+                <article class="kpi-card" style="--card-accent: var(--status-medium);">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Medium Risk</span>
+                        <div class="kpi-icon-box" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-value">{{ medium_risk }}</div>
+                    <div class="kpi-caption">Suspicious artifacts requiring review</div>
+                </article>
+
+                <article class="kpi-card" style="--card-accent: var(--status-low);">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Low Risk</span>
+                        <div class="kpi-icon-box" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                <polyline points="22 4 12 14.01 9 11.01"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-value">{{ low_risk }}</div>
+                    <div class="kpi-caption">Benign or low-threat findings</div>
+                </article>
+            </section>
+
+            <!-- 4. RISK DISTRIBUTION & 5. ANALYSIS MODULE ACTIVITY -->
+            <div class="section-bar">
+                <h2 class="section-title">Threat Telemetry & Module Activity</h2>
+                <span class="section-meta">SEVERITY & ENGINE BREAKDOWN</span>
+            </div>
+
+            <section class="analytics-grid">
+                {% set scored_total = high_risk + medium_risk + low_risk %}
+                {% set high_pct = ((high_risk / scored_total) * 100) if scored_total else 0 %}
+                {% set med_pct = ((medium_risk / scored_total) * 100) if scored_total else 0 %}
+                {% set low_pct = ((low_risk / scored_total) * 100) if scored_total else 0 %}
+
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Risk Distribution</h3>
+                        <span class="panel-tag">SCORED: {{ scored_total }}</span>
+                    </div>
+
+                    <div class="risk-stack-bar" aria-label="Combined risk severity distribution">
+                        <div class="stack-segment" style="width: {{ high_pct }}%; background: var(--status-high);"></div>
+                        <div class="stack-segment" style="width: {{ med_pct }}%; background: var(--status-medium);"></div>
+                        <div class="stack-segment" style="width: {{ low_pct }}%; background: var(--status-low);"></div>
+                    </div>
+
+                    <div class="risk-item">
+                        <div class="risk-item-header">
+                            <div class="risk-label-group">
+                                <span class="risk-dot" style="--bar-color: var(--status-high);"></span>
+                                High Risk
+                            </div>
+                            <div class="risk-stats">
+                                {{ high_risk }} <span>({{ "%.1f"|format(high_pct) }}%)</span>
+                            </div>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="--bar-color: var(--status-high); --fill-width: {{ high_pct }}%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="risk-item">
+                        <div class="risk-item-header">
+                            <div class="risk-label-group">
+                                <span class="risk-dot" style="--bar-color: var(--status-medium);"></span>
+                                Medium Risk
+                            </div>
+                            <div class="risk-stats">
+                                {{ medium_risk }} <span>({{ "%.1f"|format(med_pct) }}%)</span>
+                            </div>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="--bar-color: var(--status-medium); --fill-width: {{ med_pct }}%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="risk-item">
+                        <div class="risk-item-header">
+                            <div class="risk-label-group">
+                                <span class="risk-dot" style="--bar-color: var(--status-low);"></span>
+                                Low Risk
+                            </div>
+                            <div class="risk-stats">
+                                {{ low_risk }} <span>({{ "%.1f"|format(low_pct) }}%)</span>
+                            </div>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="--bar-color: var(--status-low); --fill-width: {{ low_pct }}%;"></div>
+                        </div>
+                    </div>
+
+                    <p class="panel-footnote">
+                        Proportional severity distribution calculated from investigations with an assigned risk classification.
+                    </p>
+                </div>
+
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Analysis Module Activity</h3>
+                        <span class="panel-tag">4 ENGINES</span>
+                    </div>
+
+                    <div class="module-list">
+                        <div class="module-item">
+                            <div class="module-left">
+                                <div class="module-badge-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="11" cy="11" r="8"/>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="module-name">URL Analysis</div>
+                                    <div class="module-sub">Heuristic & lexical link inspection</div>
+                                </div>
+                            </div>
+                            <div class="module-metric">{{ url_count }}</div>
+                        </div>
+
+                        <div class="module-item">
+                            <div class="module-left">
+                                <div class="module-badge-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="module-name">Email Analysis</div>
+                                    <div class="module-sub">Header, sender & payload forensics</div>
+                                </div>
+                            </div>
+                            <div class="module-metric">{{ email_count }}</div>
+                        </div>
+
+                        <div class="module-item">
+                            <div class="module-left">
+                                <div class="module-badge-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="4 17 10 11 4 5"/>
+                                        <line x1="12" y1="19" x2="20" y2="19"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="module-name">IOC Extraction</div>
+                                    <div class="module-sub">IPv4, domain, URL & hash parser</div>
+                                </div>
+                            </div>
+                            <div class="module-metric">{{ ioc_count }}</div>
+                        </div>
+
+                        <div class="module-item">
+                            <div class="module-left">
+                                <div class="module-badge-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                                        <polyline points="2 17 12 22 22 17"/>
+                                        <polyline points="2 12 12 17 22 12"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="module-name">VirusTotal</div>
+                                    <div class="module-sub">Multi-engine reputation lookups</div>
+                                </div>
+                            </div>
+                            <div class="module-metric">{{ virustotal_count }}</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. INVESTIGATION WORKSPACE WITH FOUR CLICKABLE TOOL CARDS -->
+            <div class="section-bar">
+                <h2 class="section-title">Investigation Workspace</h2>
+                <span class="section-meta">LAUNCH ANALYSIS MODULE</span>
+            </div>
+
+            <section class="workspace-grid">
+                <a href="/" class="tool-card">
+                    <div class="tool-top">
+                        <div class="tool-icon-wrap" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"/>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
+                        </div>
+                        <span class="tool-code">MOD-01</span>
+                    </div>
+                    <h3>URL Analyzer</h3>
+                    <p>Inspect suspicious URLs, domain anomalies, and calculate phishing risk scores.</p>
+                    <span class="tool-cta">LAUNCH MODULE &rarr;</span>
+                </a>
+
+                <a href="/email" class="tool-card">
+                    <div class="tool-top">
+                        <div class="tool-icon-wrap" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                            </svg>
+                        </div>
+                        <span class="tool-code">MOD-02</span>
+                    </div>
+                    <h3>Email Analyzer</h3>
+                    <p>Examine email content for social engineering triggers, spoofed senders, and embedded links.</p>
+                    <span class="tool-cta">LAUNCH MODULE &rarr;</span>
+                </a>
+
+                <a href="/ioc" class="tool-card">
+                    <div class="tool-top">
+                        <div class="tool-icon-wrap" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="4 17 10 11 4 5"/>
+                                <line x1="12" y1="19" x2="20" y2="19"/>
+                            </svg>
+                        </div>
+                        <span class="tool-code">MOD-03</span>
+                    </div>
+                    <h3>IOC Extractor</h3>
+                    <p>Automatically parse and isolate IP addresses, domains, URLs, and cryptographic hashes.</p>
+                    <span class="tool-cta">LAUNCH MODULE &rarr;</span>
+                </a>
+
+                <a href="/virustotal" class="tool-card">
+                    <div class="tool-top">
+                        <div class="tool-icon-wrap" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                                <polyline points="2 17 12 22 22 17"/>
+                                <polyline points="2 12 12 17 22 12"/>
+                            </svg>
+                        </div>
+                        <span class="tool-code">MOD-04</span>
+                    </div>
+                    <h3>VirusTotal Intelligence</h3>
+                    <p>Query external threat intelligence feeds to verify indicator reputation and detections.</p>
+                    <span class="tool-cta">LAUNCH MODULE &rarr;</span>
+                </a>
+            </section>
+
+            <!-- 7. RECENT INVESTIGATIONS TABLE & 8. INVESTIGATION HISTORY NAVIGATION -->
+            <div class="section-bar">
+                <h2 class="section-title">Recent Investigations</h2>
+                <span class="section-meta">AUDIT LOG // LATEST ENTRIES</span>
+            </div>
+
+            <section class="table-card">
+                <div class="table-toolbar">
+                    <div class="table-toolbar-label">
+                        <span class="table-toolbar-dot"></span>
+                        CASE TELEMETRY STREAM
+                    </div>
+                    <div class="table-toolbar-right">
+                        RECORDS SHOWN: {{ recent_records|length if recent_records else 0 }}
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="soc-table">
+                        <colgroup>
+                            <col class="col-w-id">
+                            <col class="col-w-type">
+                            <col class="col-w-indicator">
+                            <col class="col-w-score">
+                            <col class="col-w-level">
+                            <col class="col-w-date">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Analysis Type</th>
+                                <th>Indicator</th>
+                                <th class="center-col">Risk Score</th>
+                                <th class="center-col">Risk Level</th>
+                                <th class="num-col">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if recent_records %}
+                                {% for record in recent_records %}
+                                    {% set level_raw = (record[4] or '')|string|upper %}
+                                    <tr>
+                                        <td class="col-id">
+                                            <span class="id-pill">#{{ record[0] }}</span>
+                                        </td>
+                                        <td class="col-type" title="{{ record[1] }}">{{ record[1] }}</td>
+                                        <td>
+                                            <span class="indicator-box">{{ record[2] }}</span>
+                                        </td>
+                                        <td class="center-col">
+                                            <span class="score-chip">{{ record[3] }}</span>
+                                        </td>
+                                        <td class="center-col">
+                                            {% if 'HIGH' in level_raw %}
+                                                <span class="severity-badge sev-high">{{ record[4] }}</span>
+                                            {% elif 'MEDIUM' in level_raw %}
+                                                <span class="severity-badge sev-medium">{{ record[4] }}</span>
+                                            {% elif 'LOW' in level_raw %}
+                                                <span class="severity-badge sev-low">{{ record[4] }}</span>
+                                            {% else %}
+                                                <span class="severity-badge sev-neutral">{{ record[4] }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="col-date num-col">{{ record[5] }}</td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="empty-table-state">
+                                        No investigation records found in the database yet. Launch an analysis module above to begin.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="table-footer-actions">
+                <span class="table-audit-note">Showing most recent database records. Full archive available in Investigation History.</span>
+                <a href="/history" class="btn-history">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    View Complete Investigation History
+                </a>
+            </div>
+
+            <footer class="soc-footer">
+                <span>PHISHGUARD // SECURITY OPERATIONS CENTRE</span>
+                <span>THREAT DETECTION &amp; ANALYSIS PLATFORM</span>
+            </footer>
+
+        </main>
     </div>
-
-    <h2 class="section-title">Analysis Modules</h2>
-
-    <div class="grid">
-
-        <div class="card">
-            <h3>URL Analyses</h3>
-            <p class="number blue">{{ url_count }}</p>
-        </div>
-
-        <div class="card">
-            <h3>Email Analyses</h3>
-            <p class="number blue">{{ email_count }}</p>
-        </div>
-
-        <div class="card">
-            <h3>IOC Extractions</h3>
-            <p class="number blue">{{ ioc_count }}</p>
-        </div>
-
-        <div class="card">
-            <h3>VirusTotal Lookups</h3>
-            <p class="number blue">{{ virustotal_count }}</p>
-        </div>
-
-    </div>
-
-    <h2 class="section-title">Investigation Tools</h2>
-
-    <div class="modules">
-
-        <a href="/" class="module">
-            <h3>URL Analyzer</h3>
-            <p>Inspect URLs for suspicious indicators and calculate risk scores.</p>
-        </a>
-
-        <a href="/email" class="module">
-            <h3>Email Analyzer</h3>
-            <p>Examine email content for suspicious phrases, addresses and links.</p>
-        </a>
-
-        <a href="/ioc" class="module">
-            <h3>IOC Extractor</h3>
-            <p>Extract IP addresses, domains, URLs, emails and file hashes.</p>
-        </a>
-
-        <a href="/virustotal" class="module">
-            <h3>VirusTotal Intelligence</h3>
-            <p>Look up indicators using external threat intelligence.</p>
-        </a>
-
-    </div>
-
-    <h2 class="section-title">Recent Investigations</h2>
-
-    <div class="panel">
-
-        {% if recent_records %}
-
-        <div class="table-wrapper">
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Analysis Type</th>
-                        <th>Indicator / Data</th>
-                        <th>Risk Score</th>
-                        <th>Risk Level</th>
-                        <th>Date & Time</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for record in recent_records %}
-                    <tr>
-                        <td>{{ record.id }}</td>
-                        <td>{{ record.analysis_type }}</td>
-                        <td>{{ record.submitted_data }}</td>
-                        <td>{{ record.risk_score }}</td>
-                        <td>{{ record.risk_level }}</td>
-                        <td>{{ record.created_at }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-
-        </div>
-
-        {% else %}
-
-        <p class="empty">No investigations available yet.</p>
-
-        {% endif %}
-
-    </div>
-
-    <a href="/history" class="history-link">
-        View All Investigation History
-    </a>
-
-    <footer>
-        PhishGuard | Cybersecurity Portfolio Project
-    </footer>
-
-</div>
 
 </body>
 </html>

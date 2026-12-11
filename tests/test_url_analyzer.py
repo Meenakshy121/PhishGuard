@@ -2,54 +2,89 @@
 from analyzers.url_analyzer import analyze_url
 
 
-test_urls = [
-    "https://example.com",
-    "http://192.168.1.10/login",
-    "https://bit.ly/example",
-    "http://example.com/verify-account",
-    "https://paypal.com.example.org/login",
-    "https://login.security.example.com",
-    "https://example.com@evil.example.org",
-    "https://xn--pple-43d.com"
-]
+def test_normal_https_url():
+    result = analyze_url("https://example.com")
+
+    assert "error" not in result
+    assert result["domain"] == "example.com"
+    assert result["total_findings"] == 0
+    assert result["risk_score"] == 0
+    assert result["risk_level"] == "Low Risk"
 
 
-for url in test_urls:
+def test_ip_address_detection():
+    result = analyze_url("http://192.168.1.10/login")
 
-    print("\n" + "=" * 60)
-    print("PHISHGUARD URL ANALYSIS")
-    print("=" * 60)
+    assert "error" not in result
+    assert any(
+        finding["indicator"] == "IP address used in URL"
+        for finding in result["findings"]
+    )
+    assert result["risk_score"] == 35
 
-    result = analyze_url(url)
 
-    if "error" in result:
-        print("Error:", result["error"])
-        continue
+def test_url_shortener_detection():
+    result = analyze_url("https://bit.ly/example")
 
-    print("URL:", result["url"])
-    print("Domain:", result["domain"])
+    assert any(
+        finding["indicator"] == "URL shortener detected"
+        for finding in result["findings"]
+    )
+    assert result["risk_score"] == 15
 
-    print("\nTotal Findings:", result["total_findings"])
 
-    for finding in result["findings"]:
+def test_multiple_suspicious_hostname_keywords():
+    result = analyze_url("https://secure-login.example.com")
 
-        print("\nIndicator:", finding["indicator"])
-        print("Severity:", finding["severity"])
-        print("Explanation:", finding["explanation"])
+    assert any(
+        finding["indicator"] == "Multiple suspicious keywords in hostname"
+        for finding in result["findings"]
+    )
 
-    print("\nRISK ASSESSMENT")
-    print("------------------------------")
 
-    print("Risk Score:", result["risk_score"], "/ 100")
-    print("Risk Level:", result["risk_level"])
+def test_single_keyword_in_path_is_not_flagged():
+    result = analyze_url("http://example.com/verify-account")
 
-    print("\nScoring Details:")
+    assert not any(
+        finding["indicator"] == "Multiple suspicious keywords in hostname"
+        for finding in result["findings"]
+    )
 
-    for item in result["scoring_details"]:
 
-        print(
-            item["indicator"],
-            "|",
-            item["points"],
-            "points"
-        )
+def test_misleading_brand_domain_detection():
+    result = analyze_url("https://paypal.com.example.org/login")
+
+    assert any(
+        finding["indicator"] == "Possible misleading paypal domain"
+        for finding in result["findings"]
+    )
+
+
+def test_at_symbol_detection():
+    result = analyze_url("https://example.com@evil.example.org")
+
+    assert any(
+        finding["indicator"] == "URL contains @ symbol"
+        for finding in result["findings"]
+    )
+
+
+def test_punycode_detection():
+    result = analyze_url("https://xn--pple-43d.com")
+
+    assert any(
+        finding["indicator"] == "Punycode domain detected"
+        for finding in result["findings"]
+    )
+
+
+def test_invalid_url_without_http_scheme():
+    result = analyze_url("example.com")
+
+    assert "error" in result
+
+
+def test_empty_url():
+    result = analyze_url("")
+
+    assert "error" in result

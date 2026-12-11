@@ -1,5 +1,7 @@
+import os
 
 from flask import Flask, render_template, request
+from flask_wtf.csrf import CSRFProtect
 
 from analyzers.url_analyzer import analyze_url
 from analyzers.email_analyzer import analyze_email
@@ -8,14 +10,60 @@ from intelligence.virustotal import get_report
 from database.db import save_analysis, get_db_connection
 
 
+# --------------------------------------------------
+# APPLICATION CONFIGURATION
+# --------------------------------------------------
+
 app = Flask(__name__)
 
+# Secret key must be provided through an environment variable.
+app.config["SECRET_KEY"] = os.environ.get("FLASK_SECRET_KEY")
+
+if not app.config["SECRET_KEY"]:
+    raise RuntimeError(
+        "FLASK_SECRET_KEY environment variable is not set."
+    )
+
+# Request size limit: 64 KB
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 
+# Enable CSRF protection for POST requests
+csrf = CSRFProtect(app)
+
+
+# --------------------------------------------------
+# SECURITY RESPONSE HEADERS
+# --------------------------------------------------
+
+@app.after_request
+def add_security_headers(response):
+
+    response.headers["X-Content-Type-Options"] = "nosniff"
+
+    response.headers["X-Frame-Options"] = "DENY"
+
+    response.headers["Referrer-Policy"] = (
+        "strict-origin-when-cross-origin"
+    )
+
+    response.headers["Permissions-Policy"] = (
+        "camera=(), microphone=(), geolocation=()"
+    )
+
+    return response
+
+
+# --------------------------------------------------
+# ERROR HANDLERS
+# --------------------------------------------------
 
 @app.errorhandler(413)
 def request_too_large(error):
-    return "Request too large. Maximum allowed size is 64 KB.", 413
+
+    return (
+        "Request too large. Maximum allowed size is 64 KB.",
+        413
+    )
 
 
 # --------------------------------------------------
@@ -27,49 +75,52 @@ def dashboard():
 
     connection = get_db_connection()
 
-    total_investigations = connection.execute(
-        "SELECT COUNT(*) FROM analyses"
-    ).fetchone()[0]
+    try:
 
-    high_risk = connection.execute(
-        "SELECT COUNT(*) FROM analyses WHERE risk_level = 'High Risk'"
-    ).fetchone()[0]
+        total_investigations = connection.execute(
+            "SELECT COUNT(*) FROM analyses"
+        ).fetchone()[0]
 
-    medium_risk = connection.execute(
-        "SELECT COUNT(*) FROM analyses WHERE risk_level = 'Medium Risk'"
-    ).fetchone()[0]
+        high_risk = connection.execute(
+            "SELECT COUNT(*) FROM analyses WHERE risk_level = 'High Risk'"
+        ).fetchone()[0]
 
-    low_risk = connection.execute(
-        "SELECT COUNT(*) FROM analyses WHERE risk_level = 'Low Risk'"
-    ).fetchone()[0]
+        medium_risk = connection.execute(
+            "SELECT COUNT(*) FROM analyses WHERE risk_level = 'Medium Risk'"
+        ).fetchone()[0]
 
-    url_count = connection.execute(
-        "SELECT COUNT(*) FROM analyses WHERE analysis_type = 'URL Analysis'"
-    ).fetchone()[0]
+        low_risk = connection.execute(
+            "SELECT COUNT(*) FROM analyses WHERE risk_level = 'Low Risk'"
+        ).fetchone()[0]
 
-    email_count = connection.execute(
-        "SELECT COUNT(*) FROM analyses WHERE analysis_type = 'Email Analysis'"
-    ).fetchone()[0]
+        url_count = connection.execute(
+            "SELECT COUNT(*) FROM analyses WHERE analysis_type = 'URL Analysis'"
+        ).fetchone()[0]
 
-    ioc_count = connection.execute(
-        "SELECT COUNT(*) FROM analyses WHERE analysis_type = 'IOC Extraction'"
-    ).fetchone()[0]
+        email_count = connection.execute(
+            "SELECT COUNT(*) FROM analyses WHERE analysis_type = 'Email Analysis'"
+        ).fetchone()[0]
 
-    virustotal_count = connection.execute(
-        "SELECT COUNT(*) FROM analyses WHERE analysis_type = 'VirusTotal'"
-    ).fetchone()[0]
+        ioc_count = connection.execute(
+            "SELECT COUNT(*) FROM analyses WHERE analysis_type = 'IOC Extraction'"
+        ).fetchone()[0]
 
-    recent_records = connection.execute(
-        """
-        SELECT id, analysis_type, submitted_data,
-               risk_score, risk_level, created_at
-        FROM analyses
-        ORDER BY id DESC
-        LIMIT 5
-        """
-    ).fetchall()
+        virustotal_count = connection.execute(
+            "SELECT COUNT(*) FROM analyses WHERE analysis_type = 'VirusTotal'"
+        ).fetchone()[0]
 
-    connection.close()
+        recent_records = connection.execute(
+            """
+            SELECT id, analysis_type, submitted_data,
+                   risk_score, risk_level, created_at
+            FROM analyses
+            ORDER BY id DESC
+            LIMIT 5
+            """
+        ).fetchall()
+
+    finally:
+        connection.close()
 
     return render_template(
         "dashboard.html",
@@ -100,11 +151,15 @@ def home():
         submitted_url = request.form.get("url", "").strip()
 
         if len(submitted_url) > 2048:
-            return "URL is too long. Maximum allowed length is 2048 characters.", 400
+            return (
+                "URL is too long. Maximum allowed length is 2048 characters.",
+                400
+            )
 
         result = analyze_url(submitted_url)
 
         if "error" not in result:
+
             save_analysis(
                 analysis_type="URL Analysis",
                 submitted_data=submitted_url,
@@ -135,7 +190,10 @@ def email_analysis():
         submitted_email = request.form.get("email_text", "")
 
         if len(submitted_email) > 10000:
-            return "Email content is too long. Maximum allowed length is 10000 characters.", 400
+            return (
+                "Email content is too long. Maximum allowed length is 10000 characters.",
+                400
+            )
 
         result = analyze_email(submitted_email)
 
@@ -189,7 +247,10 @@ def ioc_analysis():
         submitted_text = request.form.get("ioc_text", "")
 
         if len(submitted_text) > 10000:
-            return "IOC input is too long. Maximum allowed length is 10000 characters.", 400
+            return (
+                "IOC input is too long. Maximum allowed length is 10000 characters.",
+                400
+            )
 
         result = extract_iocs(submitted_text)
 
@@ -199,11 +260,13 @@ def ioc_analysis():
                 len(result[key]) for _, key in categories
             )
 
-            # Store extracted indicators, not original submitted text
+            # Store extracted indicators, not original submitted text.
             ioc_summary_parts = []
 
             for label, key in categories:
+
                 if result[key]:
+
                     ioc_summary_parts.append(
                         f"{label}: {', '.join(result[key])}"
                     )
@@ -247,11 +310,15 @@ def virustotal_lookup():
             return "Invalid indicator type.", 400
 
         if len(indicator) > 2048:
-            return "Indicator is too long. Maximum allowed length is 2048 characters.", 400
+            return (
+                "Indicator is too long. Maximum allowed length is 2048 characters.",
+                400
+            )
 
         result = get_report(indicator_type, indicator)
 
         if "error" not in result:
+
             save_analysis(
                 analysis_type="VirusTotal",
                 submitted_data=f"{indicator_type}: {indicator}",
@@ -275,16 +342,19 @@ def investigation_history():
 
     connection = get_db_connection()
 
-    records = connection.execute(
-        """
-        SELECT id, analysis_type, submitted_data,
-               risk_score, risk_level, created_at
-        FROM analyses
-        ORDER BY id DESC
-        """
-    ).fetchall()
+    try:
 
-    connection.close()
+        records = connection.execute(
+            """
+            SELECT id, analysis_type, submitted_data,
+                   risk_score, risk_level, created_at
+            FROM analyses
+            ORDER BY id DESC
+            """
+        ).fetchall()
+
+    finally:
+        connection.close()
 
     return render_template(
         "history.html",

@@ -6,91 +6,648 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PhishGuard | Investigation History</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
     <style>
+        :root {
+            --bg-void: #030711;
+            --surface-glass: rgba(10, 21, 40, 0.85);
+            --border-subtle: rgba(56, 189, 248, 0.18);
+            --accent-cyan: #00f0ff;
+            --accent-blue: #2563eb;
+            --accent-electric: #38bdf8;
+            --status-high: #ff4d72;
+            --status-medium: #fbbf24;
+            --status-low: #10b981;
+            --text-primary: #f1f5f9;
+            --text-secondary: #a5b8ce;
+            --text-muted: #71849e;
+            --sidebar-width: 280px;
+        }
+
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
         body {
-            margin: 0;
-            padding: 30px 18px;
-            background: #0b1120;
-            color: #e2e8f0;
-            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: var(--bg-void);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
         }
 
-        .container {
-            max-width: 1100px;
-            margin: 30px auto;
+        a {
+            color: inherit;
+            text-decoration: none;
         }
 
-        h1 {
-            color: #38bdf8;
+        /* BACKGROUND */
+
+        .history-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.22), transparent 42%),
+                radial-gradient(circle at 85% 75%, rgba(0, 240, 255, 0.14), transparent 42%),
+                radial-gradient(ellipse at 50% 15%, rgba(30, 58, 138, 0.25), transparent 55%),
+                linear-gradient(170deg, #030712 0%, #061024 55%, #02050d 100%);
         }
 
-        .subtitle {
-            color: #94a3b8;
+        .history-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            opacity: 0.38;
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
         }
 
-        .panel {
-            margin-top: 25px;
-            padding: 25px;
-            background: #172033;
-            border: 1px solid #29364c;
+        .audit-lines {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.3;
+            background-image:
+                linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.07), transparent);
+            background-size: 100% 110px;
+            background-position: 0 30px;
+        }
+
+        /* MAIN LAYOUT */
+
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            background: rgba(4, 10, 22, 0.91);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-right: 1px solid var(--border-subtle);
+            box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45);
+            z-index: 50;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 4px 8px 28px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+            margin-bottom: 22px;
+        }
+
+        .brand-emblem {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border-radius: 13px;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(0, 240, 255, 0.22));
+            border: 1px solid rgba(0, 240, 255, 0.45);
+            box-shadow: 0 0 24px rgba(0, 240, 255, 0.22);
+            color: var(--accent-cyan);
+        }
+
+        .brand-emblem svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .brand-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: -0.6px;
+            line-height: 1.1;
+        }
+
+        .brand-title span {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+        }
+
+        .brand-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.4px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        .nav-section {
+            margin-bottom: 22px;
+        }
+
+        .nav-group-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 1.6px;
+            color: var(--text-muted);
+            padding: 0 12px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 14px;
+            margin-bottom: 6px;
             border-radius: 12px;
+            font-size: 15.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            transition: all 0.22s ease;
         }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            flex-shrink: 0;
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            background: rgba(56, 189, 248, 0.08);
+            border-color: rgba(56, 189, 248, 0.2);
+        }
+
+        .nav-item.active {
+            color: var(--accent-cyan);
+            font-weight: 600;
+            background: linear-gradient(90deg, rgba(0, 240, 255, 0.14), rgba(37, 99, 235, 0.06));
+            border-color: rgba(0, 240, 255, 0.35);
+            box-shadow: 0 4px 20px rgba(0, 240, 255, 0.08);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 18px;
+            border-radius: 12px;
+            background: linear-gradient(155deg, rgba(13, 28, 54, 0.85), rgba(6, 14, 28, 0.92));
+            border: 1px solid var(--border-subtle);
+        }
+
+        .status-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--status-low);
+            box-shadow: 0 0 12px var(--status-low);
+        }
+
+        .sidebar-footer p {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            max-width: 1600px;
+            padding: 36px 44px 48px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+            margin-bottom: 32px;
+        }
+
+        .page-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1.8px;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .page-eyebrow::before {
+            content: "";
+            width: 18px;
+            height: 2px;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 8px var(--accent-cyan);
+        }
+
+        .page-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(30px, 3vw, 42px);
+            font-weight: 700;
+            letter-spacing: -1px;
+            line-height: 1.15;
+        }
+
+        .page-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            max-width: 700px;
+        }
+
+        .module-pill {
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.28);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--accent-cyan);
+            white-space: nowrap;
+        }
+
+        /* GLASS PANEL */
+
+        .glass-card {
+            padding: 28px;
+            border-radius: 16px;
+            background: var(--surface-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+        }
+
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: "";
+            width: 4px;
+            height: 19px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, var(--accent-cyan), var(--accent-blue));
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        .card-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--accent-electric);
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            padding: 6px 11px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .card-description {
+            font-size: 14.5px;
+            color: var(--text-secondary);
+            margin-bottom: 23px;
+        }
+
+        /* PROFESSIONAL TABLE */
 
         .table-wrapper {
+            width: 100%;
             overflow-x: auto;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 12px;
+            background: rgba(3, 9, 20, 0.75);
         }
 
         table {
             width: 100%;
-            border-collapse: collapse;
+            min-width: 1050px;
+            border-collapse: separate;
+            border-spacing: 0;
+            table-layout: fixed;
             text-align: left;
         }
 
-        th, td {
-            padding: 15px 12px;
-            border-bottom: 1px solid #29364c;
+        th {
+            padding: 18px 16px;
+            background: #0c1b32;
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.25);
             white-space: nowrap;
         }
 
-        th {
-            color: #38bdf8;
-            background: #0b1120;
-        }
-
         td {
-            color: #cbd5e1;
+            padding: 18px 16px;
+            color: #dbeafe;
+            font-size: 13px;
+            line-height: 1.6;
+            vertical-align: middle;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.09);
+            overflow-wrap: anywhere;
         }
 
-        .empty {
-            padding: 25px;
-            color: #94a3b8;
+        tbody tr {
+            background: rgba(8, 19, 36, 0.7);
+            transition: background 0.2s ease;
+        }
+
+        tbody tr:nth-child(even) {
+            background: rgba(14, 30, 52, 0.65);
+        }
+
+        tbody tr:hover {
+            background: rgba(0, 240, 255, 0.07);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* COLUMN WIDTHS */
+
+        th:nth-child(1), td:nth-child(1) {
+            width: 7%;
+        }
+
+        th:nth-child(2), td:nth-child(2) {
+            width: 16%;
+        }
+
+        th:nth-child(3), td:nth-child(3) {
+            width: 29%;
+        }
+
+        th:nth-child(4), td:nth-child(4) {
+            width: 12%;
+        }
+
+        th:nth-child(5), td:nth-child(5) {
+            width: 15%;
+        }
+
+        th:nth-child(6), td:nth-child(6) {
+            width: 21%;
+        }
+
+        /* INDIVIDUAL CELLS */
+
+        td:first-child {
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+        }
+
+        .data-cell {
+            color: #bfdbfe;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .score-cell {
+            color: var(--accent-electric);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        /* RISK BADGES */
+
+        .risk-level {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 6px;
+            background: rgba(56, 189, 248, 0.09);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: #7dd3fc;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+
+        .risk-level.high {
+            color: #fda4af;
+            background: rgba(244, 63, 94, 0.1);
+            border-color: rgba(244, 63, 94, 0.3);
+        }
+
+        .risk-level.medium {
+            color: #fcd34d;
+            background: rgba(251, 191, 36, 0.1);
+            border-color: rgba(251, 191, 36, 0.3);
+        }
+
+        .risk-level.low {
+            color: #6ee7b7;
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .risk-level.other {
+            color: var(--accent-electric);
+            background: rgba(56, 189, 248, 0.09);
+            border-color: rgba(56, 189, 248, 0.25);
+        }
+
+        /* EMPTY STATE */
+
+        .empty-state {
+            padding: 65px 20px;
             text-align: center;
         }
 
-        a {
-            color: #38bdf8;
-            text-decoration: none;
+        .empty-icon {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 18px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.24);
+            color: var(--accent-cyan);
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.08);
         }
 
-        a:hover {
-            text-decoration: underline;
+        .empty-icon svg {
+            width: 31px;
+            height: 31px;
+            stroke: currentColor;
+            fill: none;
         }
 
-        .links {
-            margin-top: 25px;
+        .empty-state h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* FOOTER */
+
+        .page-footer {
+            margin-top: 40px;
+            padding-top: 22px;
+            border-top: 1px solid rgba(56, 189, 248, 0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .main-content {
+                padding: 30px 25px 40px;
+            }
+        }
+
+        @media (max-width: 920px) {
+            .app-shell {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 20px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-subtle);
+            }
+
+            .brand-header {
+                padding-bottom: 16px;
+                margin-bottom: 14px;
+            }
+
+            .nav-section {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 10px;
+            }
+
+            .nav-group-label {
+                width: 100%;
+                margin-bottom: 4px;
+                padding: 0 4px;
+            }
+
+            .nav-item {
+                margin-bottom: 0;
+                padding: 10px 14px;
+                font-size: 14px;
+            }
+
+            .sidebar-footer {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 26px 20px 40px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
         }
 
         @media (max-width: 600px) {
-            body {
-                padding: 15px;
+            .glass-card {
+                padding: 18px;
             }
 
-            .panel {
-                padding: 15px;
+            .page-title {
+                font-size: 29px;
+            }
+
+            .page-footer {
+                flex-direction: column;
+                align-items: flex-start;
             }
         }
     </style>
@@ -98,77 +655,290 @@
 
 <body>
 
-<div class="container">
+    <div class="history-bg"></div>
+    <div class="history-grid"></div>
+    <div class="audit-lines"></div>
 
-    <h1>🛡️ PhishGuard</h1>
+    <div class="app-shell">
 
-    <h2>Investigation History</h2>
+        <!-- SIDEBAR -->
 
-    <p class="subtitle">
-        Review previously saved security investigations.
-    </p>
+        <aside class="sidebar">
 
-    <div class="panel">
+            <div class="brand-header">
 
-        <h3>Recent Investigations</h3>
+                <div class="brand-emblem">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                </div>
 
-        {% if records %}
+                <div>
+                    <div class="brand-title">Phish<span>Guard</span></div>
+                    <div class="brand-tag">Threat Defense SOC</div>
+                </div>
 
-        <div class="table-wrapper">
+            </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Analysis Type</th>
-                        <th>Indicator / Data</th>
-                        <th>Risk Score</th>
-                        <th>Risk Level</th>
-                        <th>Date & Time</th>
-                    </tr>
-                </thead>
+            <div class="nav-section">
 
-                <tbody>
+                <div class="nav-group-label">Command Centre</div>
 
-                    {% for record in records %}
+                <a href="/dashboard" class="nav-item">
+                    <svg viewBox="0 0 24 24" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                    Dashboard
+                </a>
 
-                    <tr>
-                        <td>{{ record.id }}</td>
-                        <td>{{ record.analysis_type }}</td>
-                        <td>{{ record.submitted_data }}</td>
-                        <td>{{ record.risk_score }}</td>
-                        <td>{{ record.risk_level }}</td>
-                        <td>{{ record.created_at }}</td>
-                    </tr>
+            </div>
 
-                    {% endfor %}
+            <div class="nav-section">
 
-                </tbody>
-            </table>
+                <div class="nav-group-label">Investigation Modules</div>
 
-        </div>
+                <a href="/" class="nav-item">
+                    <svg viewBox="0 0 24 24" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    URL Analyzer
+                </a>
 
-        {% else %}
+                <a href="/email" class="nav-item">
+                    <svg viewBox="0 0 24 24" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                    </svg>
+                    Email Analyzer
+                </a>
 
-        <div class="empty">
-            No investigation records found.
-        </div>
+                <a href="/ioc" class="nav-item">
+                    <svg viewBox="0 0 24 24" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="4 17 10 11 4 5"/>
+                        <line x1="12" y1="19" x2="20" y2="19"/>
+                    </svg>
+                    IOC Extractor
+                </a>
 
-        {% endif %}
+                <a href="/virustotal" class="nav-item">
+                    <svg viewBox="0 0 24 24" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                        <polyline points="2 17 12 22 22 17"/>
+                        <polyline points="2 12 12 17 22 12"/>
+                    </svg>
+                    VirusTotal
+                </a>
+
+            </div>
+
+            <div class="nav-section">
+
+                <div class="nav-group-label">Audit &amp; Logs</div>
+
+                <a href="/history" class="nav-item active">
+                    <svg viewBox="0 0 24 24" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    Investigation History
+                </a>
+
+            </div>
+
+            <div class="sidebar-footer">
+
+                <div class="status-heading">
+                    <span class="status-dot"></span>
+                    SOC Telemetry Active
+                </div>
+
+                <p>
+                    Investigation records and security analysis
+                    history are available in this workspace.
+                </p>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+
+        <main class="main-content">
+
+            <header class="page-header">
+
+                <div>
+
+                    <div class="page-eyebrow">
+                        Security Operations / Audit Logs
+                    </div>
+
+                    <h1 class="page-title">Investigation History</h1>
+
+                    <p class="page-subtitle">
+                        Review previously saved security investigations,
+                        submitted indicators and analysis results.
+                    </p>
+
+                </div>
+
+                <div class="module-pill">
+                    MODULE // MOD-05
+                </div>
+
+            </header>
+
+            <!-- INVESTIGATION HISTORY -->
+
+            <section class="glass-card">
+
+                <div class="card-header">
+
+                    <h2 class="card-title">
+                        Recent Investigations
+                    </h2>
+
+                    <span class="card-tag">
+                        ACTIVITY LOG
+                    </span>
+
+                </div>
+
+                <p class="card-description">
+                    Review previous analysis activities performed
+                    through the PhishGuard investigation modules.
+                </p>
+
+                {% if records %}
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Analysis Type</th>
+                                    <th>Indicator / Data</th>
+                                    <th>Risk Score</th>
+                                    <th>Risk Level</th>
+                                    <th>Date &amp; Time</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for record in records %}
+
+                                    <tr>
+
+                                        <td>
+                                            #{{ record.id }}
+                                        </td>
+
+                                        <td>
+                                            {{ record.analysis_type }}
+                                        </td>
+
+                                        <td class="data-cell">
+                                            {{ record.submitted_data }}
+                                        </td>
+
+                                        <td class="score-cell">
+                                            {{ record.risk_score }}
+                                        </td>
+
+                                        <td>
+                                            {% set level = record.risk_level|string|lower|trim %}
+
+                                            {% if level == 'high' %}
+                                                <span class="risk-level high">
+                                                    {{ record.risk_level }}
+                                                </span>
+                                            {% elif level == 'medium' %}
+                                                <span class="risk-level medium">
+                                                    {{ record.risk_level }}
+                                                </span>
+                                            {% elif level == 'low' %}
+                                                <span class="risk-level low">
+                                                    {{ record.risk_level }}
+                                                </span>
+                                            {% else %}
+                                                <span class="risk-level other">
+                                                    {{ record.risk_level }}
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {{ record.created_at }}
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">
+                            <svg viewBox="0 0 24 24" stroke-width="1.7"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                        </div>
+
+                        <h3>No Investigations Yet</h3>
+
+                        <p>
+                            Your saved security investigation records
+                            will appear here after analysis.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+            <!-- FOOTER -->
+
+            <footer class="page-footer">
+
+                <span>
+                    PHISHGUARD // SECURITY OPERATIONS CENTRE
+                </span>
+
+                <span>
+                    INVESTIGATION HISTORY &amp; AUDIT LOGS
+                </span>
+
+            </footer>
+
+        </main>
 
     </div>
-
-    <div class="links">
-        <a href="/">← URL Analyzer</a>
-        &nbsp; | &nbsp;
-        <a href="/email">Email Analyzer</a>
-        &nbsp; | &nbsp;
-        <a href="/ioc">IOC Extractor</a>
-        &nbsp; | &nbsp;
-        <a href="/virustotal">VirusTotal</a>
-    </div>
-
-</div>
 
 </body>
 </html>
