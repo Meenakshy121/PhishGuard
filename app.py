@@ -1,3 +1,4 @@
+
 import os
 
 from flask import Flask, render_template, request
@@ -7,7 +8,7 @@ from analyzers.url_analyzer import analyze_url
 from analyzers.email_analyzer import analyze_email
 from extractors.ioc_extractor import extract_iocs
 from intelligence.virustotal import get_report
-from database.db import save_analysis, get_db_connection
+from database.db import save_analysis, get_db_connection, init_db
 
 
 # --------------------------------------------------
@@ -29,6 +30,9 @@ app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 
 # Enable CSRF protection for POST requests
 csrf = CSRFProtect(app)
+
+# Initialize database tables when the application starts
+init_db()
 
 
 # --------------------------------------------------
