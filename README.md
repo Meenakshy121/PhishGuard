@@ -59,6 +59,14 @@ PhishGuard/
 │   ├── ioc.html
 │   └── virustotal.html
 ├── tests/
+├── screenshots/
+│   ├── dashboard.png
+│   ├── url-analyzer.png
+│   ├── email-analyzer.png
+│   ├── email-findings.png
+│   ├── ioc-extractor.png
+│   ├── virustotal.png
+│   └── investigation-history.png
 ├── app.py
 ├── requirements.txt
 ├── requirements-dev.txt
@@ -175,6 +183,40 @@ VirusTotal results reflect external intelligence available at lookup time. Zero 
 
 Use the application only for authorized security testing and investigation.
 
+
+## Project Screenshots
+
+Explore the PhishGuard interface and its investigation modules.
+
+### 1. SOC Command Centre — Dashboard
+
+![PhishGuard Dashboard](screenshots/dashboard.png)
+
+### 2. Link Forensics — URL Analyzer
+
+![URL Analyzer](screenshots/url-analyzer.png)
+
+### 3. Message Forensics — Email Analyzer
+
+![Email Analyzer](screenshots/email-analyzer.png)
+
+### 4. Email Detection Findings
+
+![Email Detection Findings](screenshots/email-findings.png)
+
+### 5. Threat Intelligence — IOC Extractor
+
+![IOC Extractor](screenshots/ioc-extractor.png)
+
+### 6. Threat Intelligence — VirusTotal
+
+![VirusTotal](screenshots/virustotal.png)
+
+*The EICAR hash shown in the demonstration is an antivirus test-file indicator, not actual malware.*
+
+### 7. Audit Logs — Investigation History
+
+![Investigation History](screenshots/investigation-history.png)
 ## Project Status
 
 Developed as a hands-on cybersecurity portfolio project to demonstrate phishing analysis, IOC extraction, threat intelligence enrichment, and basic SOC investigation workflows.
