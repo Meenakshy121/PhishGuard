@@ -10,180 +10,238 @@ import requests
 
 VT_BASE_URL = "https://www.virustotal.com/api/v3"
 
+STAT_FIELDS = (
+    "malicious",
+    "suspicious",
+    "undetected",
+    "harmless",
+)
+
 
 def get_api_key():
     return os.getenv("VT_API_KEY")
 
 
 def get_headers():
-
     api_key = get_api_key()
 
     if not api_key:
-        raise ValueError(
-            "VirusTotal API key not found. "
-            "Set the VT_API_KEY environment variable."
-        )
+        raise ValueError("VirusTotal API key is not configured.")
 
     return {
         "x-apikey": api_key,
-        "Accept": "application/json"
+        "Accept": "application/json",
     }
 
 
 def is_valid_domain(domain):
-
-    if not isinstance(domain, str):
+    if not isinstance(domain, str) or not domain:
         return False
 
     if len(domain) > 253:
         return False
 
-    domain_pattern = (
-        r"^(?=.{1,253}$)"
-        r"(?:[A-Za-z0-9]"
-        r"(?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+"
-        r"[A-Za-z]{2,63}$"
-    )
+    domain = domain.rstrip(".")
 
-    return bool(re.fullmatch(domain_pattern, domain))
+    try:
+        domain = domain.encode("idna").decode("ascii")
+    except UnicodeError:
+        return False
+
+    labels = domain.split(".")
+
+    if len(labels) < 2:
+        return False
+
+    for label in labels:
+        if (
+            not label
+            or len(label) > 63
+            or not re.fullmatch(
+                r"[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?",
+                label,
+            )
+        ):
+            return False
+
+    return True
+
+
+def validate_analysis_stats(stats):
+    if not isinstance(stats, dict):
+        return None
+
+    normalized = {}
+
+    for field in STAT_FIELDS:
+        value = stats.get(field)
+
+        if (
+            not isinstance(value, int)
+            or isinstance(value, bool)
+            or value < 0
+        ):
+            return None
+
+        normalized[field] = value
+
+    return normalized
+
+
+def validate_indicator(indicator_type, indicator):
+    if not isinstance(indicator, str):
+        return False
+
+    indicator = indicator.strip()
+
+    if not indicator or len(indicator) > 2048:
+        return False
+
+    if indicator_type == "url":
+        try:
+            parsed = urlsplit(indicator)
+
+            return (
+                parsed.scheme.lower() in ("http", "https")
+                and bool(parsed.hostname)
+                and parsed.port != 0
+            )
+        except ValueError:
+            return False
+
+    if indicator_type == "domain":
+        return is_valid_domain(indicator)
+
+    if indicator_type == "ip":
+        try:
+            ipaddress.ip_address(indicator)
+            return True
+        except ValueError:
+            return False
+
+    if indicator_type == "hash":
+        return bool(
+            re.fullmatch(
+                r"(?:[a-fA-F0-9]{32}|[a-fA-F0-9]{40}|[a-fA-F0-9]{64})",
+                indicator,
+            )
+        )
+
+    return False
 
 
 def get_report(indicator_type, indicator):
+    allowed_types = ("url", "domain", "ip", "hash")
 
-    endpoints = {
-        "url": "urls",
-        "domain": "domains",
-        "ip": "ip_addresses",
-        "hash": "files"
-    }
-
-    if indicator_type not in endpoints:
+    if indicator_type not in allowed_types:
         return {"error": "Unsupported indicator type."}
 
-    if not isinstance(indicator, str) or not indicator.strip():
-        return {"error": "Please provide a valid indicator."}
+    if not isinstance(indicator, str):
+        return {"error": "Invalid indicator."}
 
-    original_indicator = indicator.strip()
+    indicator = indicator.strip()
 
-    if len(original_indicator) > 2048:
-        return {"error": "Indicator is too long."}
+    if not validate_indicator(indicator_type, indicator):
+        return {"error": "Invalid indicator format."}
 
-    resource_id = original_indicator
+    # Check the API key separately so its error is not hidden
+    # by the request exception handling.
+    try:
+        headers = get_headers()
+    except ValueError:
+        return {
+            "error": "VirusTotal API key not found. Configure VT_API_KEY."
+        }
 
-    # Validate and encode URL
     if indicator_type == "url":
-
-        try:
-            parsed = urlsplit(original_indicator)
-
-            if (
-                parsed.scheme.lower() not in ["http", "https"]
-                or not parsed.hostname
-                or parsed.username is not None
-                or parsed.password is not None
-                or any(char.isspace() for char in original_indicator)
-            ):
-                return {"error": "Invalid URL."}
-
-            # Validate port syntax if a port is supplied
-            _ = parsed.port
-
-        except ValueError:
-            return {"error": "Invalid URL."}
-
-        resource_id = base64.urlsafe_b64encode(
-            original_indicator.encode("utf-8")
+        url_id = base64.urlsafe_b64encode(
+            indicator.encode("utf-8")
         ).decode("utf-8").rstrip("=")
 
-    # Validate IP address
-    elif indicator_type == "ip":
+        endpoint = f"{VT_BASE_URL}/urls/{url_id}"
 
-        try:
-            resource_id = str(ipaddress.ip_address(original_indicator))
-        except ValueError:
-            return {"error": "Invalid IP address."}
-
-    # Validate domain
     elif indicator_type == "domain":
+        endpoint = f"{VT_BASE_URL}/domains/{indicator}"
 
-        if not is_valid_domain(original_indicator):
-            return {"error": "Invalid domain name."}
+    elif indicator_type == "ip":
+        endpoint = f"{VT_BASE_URL}/ip_addresses/{indicator}"
 
-        resource_id = original_indicator.lower()
-
-    # Validate MD5, SHA-1 and SHA-256 hashes
-    elif indicator_type == "hash":
-
-        if (
-            len(original_indicator) not in [32, 40, 64]
-            or not re.fullmatch(r"[0-9a-fA-F]+", original_indicator)
-        ):
-            return {"error": "Invalid MD5, SHA-1 or SHA-256 hash."}
-
-        resource_id = original_indicator.lower()
-
-    endpoint = endpoints[indicator_type]
-
-    api_url = f"{VT_BASE_URL}/{endpoint}/{resource_id}"
+    else:
+        endpoint = f"{VT_BASE_URL}/files/{indicator}"
 
     try:
-
         response = requests.get(
-            api_url,
-            headers=get_headers(),
-            timeout=15
+            endpoint,
+            headers=headers,
+            timeout=15,
         )
 
         if response.status_code == 404:
-            return {"error": "No existing VirusTotal report found."}
+            return {"error": "No VirusTotal report found for this indicator."}
 
         if response.status_code == 401:
-            return {"error": "Invalid VirusTotal API key."}
+            return {"error": "VirusTotal API authentication failed."}
 
         if response.status_code == 403:
-            return {"error": "API access denied. Check your API permissions."}
+            return {"error": "VirusTotal access is forbidden for this request."}
 
         if response.status_code == 429:
-            return {"error": "VirusTotal API rate limit reached."}
+            return {"error": "VirusTotal API rate limit reached. Try again later."}
 
         response.raise_for_status()
 
-        data = response.json()
+        try:
+            result = response.json()
+        except ValueError:
+            return {"error": "VirusTotal returned an invalid response."}
+
+        if not isinstance(result, dict):
+            return {"error": "VirusTotal returned an unexpected response."}
+
+        data = result.get("data")
 
         if not isinstance(data, dict):
-            return {"error": "Unexpected VirusTotal API response."}
+            return {"error": "VirusTotal report data is missing or invalid."}
 
-        attributes = data.get("data", {}).get("attributes", {})
+        attributes = data.get("attributes")
 
         if not isinstance(attributes, dict):
-            return {"error": "Invalid VirusTotal report format."}
+            return {"error": "VirusTotal report attributes are missing or invalid."}
 
-        stats = attributes.get("last_analysis_stats", {})
+        stats = validate_analysis_stats(
+            attributes.get("last_analysis_stats")
+        )
 
-        if not isinstance(stats, dict):
-            stats = {}
+        if stats is None:
+            return {"error": "VirusTotal analysis statistics are missing or invalid."}
+
+        malicious = stats["malicious"]
+        suspicious = stats["suspicious"]
+
+        if malicious > 0:
+            reputation = "Malicious"
+        elif suspicious > 0:
+            reputation = "Suspicious"
+        else:
+            reputation = "No malicious detections reported"
 
         return {
-            "indicator": original_indicator,
-            "indicator_type": indicator_type,
-            "reputation": attributes.get("reputation"),
+            "indicator": indicator,
+            "type": indicator_type,
+            "reputation": reputation,
             "analysis_stats": stats,
-            "malicious": stats.get("malicious", 0),
-            "suspicious": stats.get("suspicious", 0),
-            "undetected": stats.get("undetected", 0),
-            "harmless": stats.get("harmless", 0),
-            "status": "Report retrieved successfully"
+            "stats": stats,
+            "status": "Success",
         }
 
     except requests.exceptions.Timeout:
-        return {"error": "VirusTotal request timed out."}
+        return {"error": "VirusTotal request timed out. Try again later."}
 
     except requests.exceptions.ConnectionError:
         return {"error": "Could not connect to VirusTotal."}
 
-    except requests.exceptions.RequestException:
-        return {"error": "VirusTotal API request failed."}
+    except requests.exceptions.HTTPError:
+        return {"error": "VirusTotal request failed."}
 
-    except ValueError as error:
-        return {"error": str(error)}
+    except requests.exceptions.RequestException:
+        return {"error": "An error occurred while contacting VirusTotal."}

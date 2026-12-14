@@ -88,3 +88,72 @@ def test_empty_url():
     result = analyze_url("")
 
     assert "error" in result
+
+
+# Additional tests for improved detection
+
+
+def test_google_india_is_not_flagged_as_misleading():
+    result = analyze_url("https://google.co.in")
+
+    assert "error" not in result
+    assert not any(
+        finding["indicator"] == "Possible misleading google domain"
+        for finding in result["findings"]
+    )
+
+
+def test_amazon_india_is_not_flagged_as_misleading():
+    result = analyze_url("https://amazon.in")
+
+    assert "error" not in result
+    assert not any(
+        finding["indicator"] == "Possible misleading amazon domain"
+        for finding in result["findings"]
+    )
+
+
+def test_unicode_homograph_detection():
+    result = analyze_url("https://аpple.com")
+
+    assert "error" not in result
+    assert any(
+        finding["indicator"] == "Possible Unicode homograph detected"
+        for finding in result["findings"]
+    )
+
+
+def test_decimal_ip_detection():
+    result = analyze_url("http://2130706433")
+
+    assert "error" not in result
+    assert any(
+        finding["indicator"] == "Obfuscated IP address"
+        for finding in result["findings"]
+    )
+
+
+def test_hexadecimal_ip_detection():
+    result = analyze_url("http://0x7f000001")
+
+    assert "error" not in result
+    assert any(
+        finding["indicator"] == "Obfuscated IP address"
+        for finding in result["findings"]
+    )
+
+
+def test_invalid_hostname_is_rejected():
+    result = analyze_url("https://www.poki..com")
+
+    assert "error" in result
+
+
+def test_paypal_login_subdomain_is_flagged():
+    result = analyze_url("https://paypal-login.evil.com")
+
+    assert "error" not in result
+    assert any(
+        finding["indicator"] == "Possible misleading paypal domain"
+        for finding in result["findings"]
+    )

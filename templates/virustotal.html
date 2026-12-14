@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,16 +49,13 @@
             text-decoration: none;
         }
 
-        /* BACKGROUND */
-
         .bg-field {
             position: fixed;
             inset: 0;
             z-index: -3;
             background:
-                radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.22), transparent 42%),
-                radial-gradient(circle at 85% 75%, rgba(0, 240, 255, 0.14), transparent 42%),
-                radial-gradient(ellipse at 50% 15%, rgba(30, 58, 138, 0.25), transparent 55%),
+                radial-gradient(circle at 15% 20%, rgba(37,99,235,.22), transparent 42%),
+                radial-gradient(circle at 85% 75%, rgba(0,240,255,.14), transparent 42%),
                 linear-gradient(170deg, #030712 0%, #061024 55%, #02050d 100%);
         }
 
@@ -66,10 +64,10 @@
             inset: 0;
             z-index: -2;
             pointer-events: none;
-            opacity: 0.4;
+            opacity: .4;
             background-size: 620px 620px;
             background-repeat: repeat;
-            background-image: url("data:image/svg+xml,%3Csvg width='620' height='620' viewBox='0 0 620 620' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='0.17' stroke-width='1.2'%3E%3Cpath d='M60 110 L180 110 L230 160 L350 160 L410 100 L550 100'/%3E%3Cpath d='M80 340 L180 340 L230 290 L360 290 L430 360 L550 360'/%3E%3Cpath d='M180 110 L180 230 L230 290'/%3E%3Cpath d='M350 160 L350 240 L430 360'/%3E%3Cpath d='M80 340 L80 480 L210 480 L260 530 L440 530'/%3E%3Cpath d='M550 100 L550 230 L480 290'/%3E%3C/g%3E%3Cg fill='%2300f0ff' fill-opacity='0.55'%3E%3Ccircle cx='60' cy='110' r='3'/%3E%3Ccircle cx='180' cy='110' r='3'/%3E%3Ccircle cx='230' cy='160' r='3'/%3E%3Ccircle cx='350' cy='160' r='3'/%3E%3Ccircle cx='410' cy='100' r='3'/%3E%3Ccircle cx='550' cy='100' r='3'/%3E%3Ccircle cx='80' cy='340' r='3'/%3E%3Ccircle cx='230' cy='290' r='3'/%3E%3Ccircle cx='360' cy='290' r='3'/%3E%3Ccircle cx='430' cy='360' r='3'/%3E%3Ccircle cx='550' cy='360' r='3'/%3E%3C/g%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg width='620' height='620' viewBox='0 0 620 620' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='.17' stroke-width='1.2'%3E%3Cpath d='M60 110 L180 110 L230 160 L350 160 L410 100 L550 100 M80 340 L180 340 L230 290 L360 290 L430 360 L550 360 M180 110 L180 230 L230 290 M350 160 L350 240 L430 360'/%3E%3C/g%3E%3C/svg%3E");
         }
 
         .grid-bg {
@@ -77,21 +75,17 @@
             inset: 0;
             z-index: -1;
             pointer-events: none;
-            opacity: 0.4;
+            opacity: .4;
             background-image:
-                linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+                linear-gradient(rgba(56,189,248,.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56,189,248,.035) 1px, transparent 1px);
             background-size: 48px 48px;
         }
-
-        /* LAYOUT */
 
         .app-shell {
             display: flex;
             min-height: 100vh;
         }
-
-        /* SIDEBAR */
 
         .sidebar {
             position: fixed;
@@ -102,11 +96,10 @@
             padding: 28px 20px;
             display: flex;
             flex-direction: column;
-            background: rgba(4, 10, 22, 0.91);
+            background: rgba(4,10,22,.91);
             backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
             border-right: 1px solid var(--border-subtle);
-            box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45);
+            box-shadow: 12px 0 40px rgba(0,0,0,.45);
             z-index: 50;
         }
 
@@ -115,7 +108,7 @@
             align-items: center;
             gap: 14px;
             padding: 4px 8px 28px;
-            border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+            border-bottom: 1px solid rgba(56,189,248,.12);
             margin-bottom: 22px;
         }
 
@@ -126,9 +119,9 @@
             place-items: center;
             flex-shrink: 0;
             border-radius: 13px;
-            background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(0, 240, 255, 0.22));
-            border: 1px solid rgba(0, 240, 255, 0.45);
-            box-shadow: 0 0 24px rgba(0, 240, 255, 0.22);
+            background: linear-gradient(135deg, rgba(37,99,235,.35), rgba(0,240,255,.22));
+            border: 1px solid rgba(0,240,255,.45);
+            box-shadow: 0 0 24px rgba(0,240,255,.22);
             color: var(--accent-cyan);
         }
 
@@ -141,13 +134,13 @@
             font-family: 'Space Grotesk', sans-serif;
             font-size: 25px;
             font-weight: 700;
-            letter-spacing: -0.6px;
+            letter-spacing: -.6px;
             line-height: 1.1;
         }
 
         .brand-title span {
             color: var(--accent-cyan);
-            text-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+            text-shadow: 0 0 18px rgba(0,240,255,.45);
         }
 
         .brand-tag {
@@ -186,7 +179,7 @@
             font-weight: 500;
             color: var(--text-secondary);
             border: 1px solid transparent;
-            transition: all 0.22s ease;
+            transition: all .22s ease;
         }
 
         .nav-item svg {
@@ -199,23 +192,23 @@
 
         .nav-item:hover {
             color: var(--text-primary);
-            background: rgba(56, 189, 248, 0.08);
-            border-color: rgba(56, 189, 248, 0.2);
+            background: rgba(56,189,248,.08);
+            border-color: rgba(56,189,248,.2);
         }
 
         .nav-item.active {
             color: var(--accent-cyan);
             font-weight: 600;
-            background: linear-gradient(90deg, rgba(0, 240, 255, 0.14), rgba(37, 99, 235, 0.06));
-            border-color: rgba(0, 240, 255, 0.35);
-            box-shadow: 0 4px 20px rgba(0, 240, 255, 0.08);
+            background: linear-gradient(90deg, rgba(0,240,255,.14), rgba(37,99,235,.06));
+            border-color: rgba(0,240,255,.35);
+            box-shadow: 0 4px 20px rgba(0,240,255,.08);
         }
 
         .sidebar-footer {
             margin-top: auto;
             padding: 18px;
             border-radius: var(--radius-md);
-            background: linear-gradient(155deg, rgba(13, 28, 54, 0.85), rgba(6, 14, 28, 0.92));
+            background: linear-gradient(155deg, rgba(13,28,54,.85), rgba(6,14,28,.92));
             border: 1px solid var(--border-subtle);
         }
 
@@ -243,8 +236,6 @@
             line-height: 1.55;
         }
 
-        /* MAIN CONTENT */
-
         .main-content {
             flex: 1;
             margin-left: var(--sidebar-width);
@@ -259,7 +250,7 @@
             align-items: flex-start;
             gap: 24px;
             padding-bottom: 28px;
-            border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+            border-bottom: 1px solid rgba(56,189,248,.14);
             margin-bottom: 32px;
         }
 
@@ -302,8 +293,8 @@
         .module-pill {
             padding: 10px 16px;
             border-radius: 999px;
-            background: rgba(0, 240, 255, 0.08);
-            border: 1px solid rgba(0, 240, 255, 0.28);
+            background: rgba(0,240,255,.08);
+            border: 1px solid rgba(0,240,255,.28);
             font-family: 'JetBrains Mono', monospace;
             font-size: 12.5px;
             font-weight: 700;
@@ -312,16 +303,13 @@
             white-space: nowrap;
         }
 
-        /* PANELS */
-
         .glass-card {
             padding: 28px;
             border-radius: var(--radius-lg);
             background: var(--surface-glass);
             backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--border-subtle);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            box-shadow: 0 12px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
             margin-bottom: 24px;
         }
 
@@ -332,7 +320,7 @@
             gap: 12px;
             margin-bottom: 18px;
             padding-bottom: 14px;
-            border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+            border-bottom: 1px solid rgba(56,189,248,.12);
         }
 
         .card-title {
@@ -350,15 +338,15 @@
             height: 18px;
             border-radius: 4px;
             background: linear-gradient(180deg, var(--accent-cyan), var(--accent-blue));
-            box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+            box-shadow: 0 0 10px rgba(0,240,255,.5);
         }
 
         .card-tag {
             font-family: 'JetBrains Mono', monospace;
             font-size: 12px;
             color: var(--accent-electric);
-            background: rgba(56, 189, 248, 0.08);
-            border: 1px solid rgba(56, 189, 248, 0.22);
+            background: rgba(56,189,248,.08);
+            border: 1px solid rgba(56,189,248,.22);
             padding: 5px 10px;
             border-radius: 6px;
             white-space: nowrap;
@@ -369,8 +357,6 @@
             color: var(--text-secondary);
             margin-bottom: 20px;
         }
-
-        /* FORM */
 
         .analyzer-form {
             display: flex;
@@ -397,18 +383,18 @@
             width: 100%;
             padding: 15px 17px;
             border-radius: var(--radius-md);
-            border: 1px solid rgba(56, 189, 248, 0.24);
-            background: rgba(4, 10, 22, 0.85);
+            border: 1px solid rgba(56,189,248,.24);
+            background: rgba(4,10,22,.85);
             color: var(--text-primary);
             font-family: 'JetBrains Mono', monospace;
             font-size: 14.5px;
-            transition: 0.2s ease;
+            transition: .2s ease;
         }
 
         .form-control:focus {
             outline: none;
             border-color: var(--accent-cyan);
-            box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.14), 0 0 20px rgba(0, 240, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(0,240,255,.14), 0 0 20px rgba(0,240,255,.15);
         }
 
         .form-control::placeholder {
@@ -432,21 +418,21 @@
             gap: 10px;
             padding: 14px 26px;
             border-radius: var(--radius-md);
-            border: 1px solid rgba(0, 240, 255, 0.45);
+            border: 1px solid rgba(0,240,255,.45);
             background: linear-gradient(135deg, var(--accent-blue), #0284c7);
             color: white;
             font-family: 'Space Grotesk', sans-serif;
             font-size: 16px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 8px 24px rgba(2, 132, 199, 0.32);
-            transition: 0.2s ease;
+            box-shadow: 0 8px 24px rgba(2,132,199,.32);
+            transition: .2s ease;
         }
 
         .btn-primary:hover {
             transform: translateY(-2px);
             border-color: var(--accent-cyan);
-            box-shadow: 0 12px 30px rgba(0, 240, 255, 0.35);
+            box-shadow: 0 12px 30px rgba(0,240,255,.35);
         }
 
         .btn-primary svg {
@@ -456,19 +442,17 @@
             fill: none;
         }
 
-        /* REPORT DETAILS */
-
         .details-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(2, minmax(0,1fr));
             gap: 15px;
         }
 
         .detail-item {
             padding: 17px;
             border-radius: var(--radius-md);
-            background: rgba(5, 12, 26, 0.76);
-            border: 1px solid rgba(56, 189, 248, 0.17);
+            background: rgba(5,12,26,.76);
+            border: 1px solid rgba(56,189,248,.17);
             min-width: 0;
         }
 
@@ -495,11 +479,9 @@
             font-size: 13.5px;
         }
 
-        /* DETECTION STATISTICS */
-
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: repeat(4, minmax(0,1fr));
             gap: 16px;
             margin-top: 20px;
         }
@@ -509,9 +491,9 @@
             overflow: hidden;
             padding: 22px 18px;
             border-radius: var(--radius-md);
-            background: rgba(5, 12, 26, 0.78);
+            background: rgba(5,12,26,.78);
             border: 1px solid var(--stat-border);
-            transition: 0.22s ease;
+            transition: .22s ease;
         }
 
         .stat-card:hover {
@@ -519,25 +501,12 @@
             box-shadow: 0 0 22px var(--stat-glow);
         }
 
-        .stat-card::after {
-            content: "";
-            position: absolute;
-            width: 90px;
-            height: 90px;
-            right: -40px;
-            top: -45px;
-            border-radius: 50%;
-            background: var(--stat-color);
-            filter: blur(38px);
-            opacity: 0.18;
-        }
-
         .stat-card h3 {
             position: relative;
             z-index: 1;
             font-family: 'JetBrains Mono', monospace;
             font-size: 12px;
-            letter-spacing: 0.8px;
+            letter-spacing: .8px;
             text-transform: uppercase;
             color: var(--text-secondary);
         }
@@ -554,29 +523,27 @@
 
         .malicious {
             --stat-color: #ff4d72;
-            --stat-border: rgba(255, 77, 114, 0.3);
-            --stat-glow: rgba(255, 77, 114, 0.12);
+            --stat-border: rgba(255,77,114,.3);
+            --stat-glow: rgba(255,77,114,.12);
         }
 
         .suspicious {
             --stat-color: #fbbf24;
-            --stat-border: rgba(251, 191, 36, 0.3);
-            --stat-glow: rgba(251, 191, 36, 0.12);
+            --stat-border: rgba(251,191,36,.3);
+            --stat-glow: rgba(251,191,36,.12);
         }
 
         .undetected {
             --stat-color: #38bdf8;
-            --stat-border: rgba(56, 189, 248, 0.3);
-            --stat-glow: rgba(56, 189, 248, 0.12);
+            --stat-border: rgba(56,189,248,.3);
+            --stat-glow: rgba(56,189,248,.12);
         }
 
         .harmless {
             --stat-color: #10b981;
-            --stat-border: rgba(16, 185, 129, 0.3);
-            --stat-glow: rgba(16, 185, 129, 0.12);
+            --stat-border: rgba(16,185,129,.3);
+            --stat-glow: rgba(16,185,129,.12);
         }
-
-        /* STATUS AND NOTICES */
 
         .report-status {
             display: inline-flex;
@@ -584,8 +551,8 @@
             gap: 8px;
             padding: 7px 12px;
             border-radius: 7px;
-            background: rgba(16, 185, 129, 0.09);
-            border: 1px solid rgba(16, 185, 129, 0.25);
+            background: rgba(16,185,129,.09);
+            border: 1px solid rgba(16,185,129,.25);
             color: #6ee7b7;
             font-family: 'JetBrains Mono', monospace;
             font-size: 12px;
@@ -605,10 +572,10 @@
             margin-top: 22px;
             padding: 17px 19px;
             border-radius: var(--radius-md);
-            background: rgba(167, 139, 250, 0.08);
-            border: 1px solid rgba(167, 139, 250, 0.24);
-            border-left: 4px solid #a78bfa;
-            color: #ddd6fe;
+            background: rgba(56,189,248,.07);
+            border: 1px solid rgba(56,189,248,.24);
+            border-left: 4px solid var(--accent-electric);
+            color: #c9eaff;
             font-size: 14px;
             line-height: 1.7;
         }
@@ -616,8 +583,8 @@
         .error-banner {
             padding: 17px 20px;
             border-radius: var(--radius-md);
-            background: rgba(255, 59, 107, 0.12);
-            border: 1px solid rgba(255, 59, 107, 0.38);
+            background: rgba(255,59,107,.12);
+            border: 1px solid rgba(255,59,107,.38);
             color: #ff7597;
             font-size: 15.5px;
         }
@@ -626,12 +593,10 @@
             color: #6ee7b7;
         }
 
-        /* FOOTER */
-
         .page-footer {
             margin-top: 45px;
             padding-top: 22px;
-            border-top: 1px solid rgba(56, 189, 248, 0.12);
+            border-top: 1px solid rgba(56,189,248,.12);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -642,15 +607,13 @@
             color: var(--text-muted);
         }
 
-        /* RESPONSIVE */
-
         @media (max-width: 1100px) {
             .main-content {
                 padding: 30px 25px 40px;
             }
 
             .stats-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-columns: repeat(2, minmax(0,1fr));
             }
         }
 
@@ -744,11 +707,9 @@
     <div class="app-shell">
 
         <!-- SIDEBAR -->
-
         <aside class="sidebar">
 
             <div class="brand-header">
-
                 <div class="brand-emblem">
                     <svg viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2"
@@ -762,12 +723,9 @@
                     <div class="brand-title">Phish<span>Guard</span></div>
                     <div class="brand-tag">Threat Defense SOC</div>
                 </div>
-
             </div>
 
-
             <div class="nav-section">
-
                 <div class="nav-group-label">Command Centre</div>
 
                 <a href="/dashboard" class="nav-item">
@@ -780,12 +738,9 @@
                     </svg>
                     Dashboard
                 </a>
-
             </div>
 
-
             <div class="nav-section">
-
                 <div class="nav-group-label">Investigation Modules</div>
 
                 <a href="/" class="nav-item">
@@ -824,12 +779,9 @@
                     </svg>
                     VirusTotal
                 </a>
-
             </div>
 
-
             <div class="nav-section">
-
                 <div class="nav-group-label">Audit &amp; Logs</div>
 
                 <a href="/history" class="nav-item">
@@ -840,12 +792,9 @@
                     </svg>
                     Investigation History
                 </a>
-
             </div>
 
-
             <div class="sidebar-footer">
-
                 <div class="node-status-header">
                     <span class="pulse-indicator"></span>
                     SOC Telemetry Active
@@ -855,20 +804,15 @@
                     PhishGuard threat intelligence workspace.
                     External intelligence lookup module.
                 </p>
-
             </div>
 
         </aside>
 
-
         <!-- MAIN CONTENT -->
-
         <main class="main-content">
 
             <header class="page-header">
-
                 <div>
-
                     <div class="page-eyebrow">
                         Investigation Modules / Threat Intelligence
                     </div>
@@ -879,26 +823,19 @@
                         Investigate suspicious IP addresses, domains,
                         URLs and file hashes using external threat intelligence.
                     </p>
-
                 </div>
 
                 <div class="module-pill">
                     MODULE // MOD-04
                 </div>
-
             </header>
 
-
             <!-- INVESTIGATION FORM -->
-
             <section class="glass-card">
 
                 <div class="card-header">
-
                     <h2 class="card-title">Indicator Investigation</h2>
-
                     <span class="card-tag">VIRUSTOTAL API</span>
-
                 </div>
 
                 <p class="card-desc">
@@ -906,33 +843,39 @@
                     VirusTotal threat intelligence report.
                 </p>
 
-
                 <form method="POST" class="analyzer-form">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                     <div class="input-group">
-
                         <label for="indicator_type" class="input-label">
                             Indicator Type
                         </label>
 
-                        <select
-                            name="indicator_type"
-                            id="indicator_type"
-                            class="form-control"
-                            required
-                        >
-                            <option value="ip">IP Address</option>
-                            <option value="domain">Domain</option>
-                            <option value="url">URL</option>
-                            <option value="hash">File Hash</option>
-                        </select>
+                        <select name="indicator_type" id="indicator_type"
+                                class="form-control" required>
+                            <option value="ip"
+                                {% if result and result.type == 'ip' %}selected{% endif %}>
+                                IP Address
+                            </option>
 
+                            <option value="domain"
+                                {% if result and result.type == 'domain' %}selected{% endif %}>
+                                Domain
+                            </option>
+
+                            <option value="url"
+                                {% if result and result.type == 'url' %}selected{% endif %}>
+                                URL
+                            </option>
+
+                            <option value="hash"
+                                {% if result and result.type == 'hash' %}selected{% endif %}>
+                                File Hash
+                            </option>
+                        </select>
                     </div>
 
-
                     <div class="input-group">
-
                         <label for="indicator" class="input-label">
                             Indicator Value
                         </label>
@@ -943,18 +886,17 @@
                             id="indicator"
                             class="form-control"
                             placeholder="Example: 8.8.8.8"
+                            value="{{ result.indicator if result and result.indicator else '' }}"
+                            maxlength="2048"
                             required
                         >
 
                         <p class="form-hint">
                             Enter one IP address, domain, URL or file hash.
                         </p>
-
                     </div>
 
-
                     <button type="submit" class="btn-primary">
-
                         <svg viewBox="0 0 24 24" stroke-width="2"
                              stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"/>
@@ -963,207 +905,135 @@
                         </svg>
 
                         Investigate Indicator
-
                     </button>
-
                 </form>
+            </section>
+
+            <!-- INVESTIGATION RESULTS -->
+            {% if result %}
+
+            <section class="glass-card">
+
+                {% if result.error %}
+
+                    <div class="card-header">
+                        <h2 class="card-title">Lookup Error</h2>
+                        <span class="card-tag">ERROR</span>
+                    </div>
+
+                    <div class="error-banner">
+                        {{ result.error }}
+                    </div>
+
+                {% else %}
+
+                    {% set stats = result.analysis_stats or result.stats or {} %}
+
+                    <div class="card-header">
+                        <h2 class="card-title success-heading">
+                            Threat Intelligence Report
+                        </h2>
+
+                        <span class="report-status">
+                            REPORT RECEIVED
+                        </span>
+                    </div>
+
+                    <!-- INDICATOR DETAILS -->
+                    <h3 class="card-title" style="margin-bottom: 18px;">
+                        Indicator Details
+                    </h3>
+
+                    <div class="details-grid">
+
+                        <div class="detail-item">
+                            <span class="detail-label">Indicator</span>
+                            <div class="detail-value mono">
+                                {{ result.indicator }}
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">Indicator Type</span>
+                            <div class="detail-value">
+                                {{ result.type | upper }}
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">Report Status</span>
+                            <div class="detail-value">
+                                {{ result.status }}
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">Community Reputation</span>
+                            <div class="detail-value">
+                                {{ result.reputation }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- DETECTION STATISTICS -->
+                    <div style="margin-top: 30px;">
+
+                        <div class="card-header">
+                            <h3 class="card-title">Detection Statistics</h3>
+
+                            <span class="card-tag">ENGINE RESULTS</span>
+                        </div>
+
+                        <div class="stats-grid">
+
+                            <div class="stat-card malicious">
+                                <h3>Malicious</h3>
+                                <p>{{ stats.get('malicious', 0) }}</p>
+                            </div>
+
+                            <div class="stat-card suspicious">
+                                <h3>Suspicious</h3>
+                                <p>{{ stats.get('suspicious', 0) }}</p>
+                            </div>
+
+                            <div class="stat-card undetected">
+                                <h3>Undetected</h3>
+                                <p>{{ stats.get('undetected', 0) }}</p>
+                            </div>
+
+                            <div class="stat-card harmless">
+                                <h3>Harmless</h3>
+                                <p>{{ stats.get('harmless', 0) }}</p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- SOC ANALYST NOTE -->
+                    <div class="notice">
+                        <strong>SOC Analyst Note:</strong>
+
+                        Detection results are based on external
+                        VirusTotal intelligence. They are not a guarantee
+                        that an indicator is safe or malicious.
+                        Investigate additional context before making
+                        a security decision.
+                    </div>
+
+                {% endif %}
 
             </section>
 
-
-            <!-- INVESTIGATION RESULTS -->
-
-            {% if result %}
-
-                <section class="glass-card">
-
-                    {% if result.error %}
-
-                        <div class="card-header">
-
-                            <h2 class="card-title">Lookup Error</h2>
-
-                            <span class="card-tag">ERROR</span>
-
-                        </div>
-
-                        <div class="error-banner">
-                            {{ result.error }}
-                        </div>
-
-                    {% else %}
-
-                        <div class="card-header">
-
-                            <h2 class="card-title success-heading">
-                                Threat Intelligence Report
-                            </h2>
-
-                            <span class="report-status">
-                                REPORT RECEIVED
-                            </span>
-
-                        </div>
-
-
-                        <!-- INDICATOR DETAILS -->
-
-                        <h3 class="card-title" style="margin-bottom: 18px;">
-                            Indicator Details
-                        </h3>
-
-                        <div class="details-grid">
-
-                            <div class="detail-item">
-
-                                <span class="detail-label">
-                                    Indicator
-                                </span>
-
-                                <div class="detail-value mono">
-                                    {{ result.indicator }}
-                                </div>
-
-                            </div>
-
-
-                            <div class="detail-item">
-
-                                <span class="detail-label">
-                                    Indicator Type
-                                </span>
-
-                                <div class="detail-value">
-                                    {{ result.indicator_type }}
-                                </div>
-
-                            </div>
-
-
-                            <div class="detail-item">
-
-                                <span class="detail-label">
-                                    Report Status
-                                </span>
-
-                                <div class="detail-value">
-                                    {{ result.status }}
-                                </div>
-
-                            </div>
-
-
-                            <div class="detail-item">
-
-                                <span class="detail-label">
-                                    Community Reputation
-                                </span>
-
-                                <div class="detail-value">
-                                    {{ result.reputation }}
-                                </div>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- DETECTION STATISTICS -->
-
-                        <div style="margin-top: 30px;">
-
-                            <div class="card-header">
-
-                                <h3 class="card-title">
-                                    Detection Statistics
-                                </h3>
-
-                                <span class="card-tag">
-                                    ENGINE RESULTS
-                                </span>
-
-                            </div>
-
-
-                            <div class="stats-grid">
-
-                                <div class="stat-card malicious">
-
-                                    <h3>Malicious</h3>
-
-                                    <p>{{ result.malicious }}</p>
-
-                                </div>
-
-
-                                <div class="stat-card suspicious">
-
-                                    <h3>Suspicious</h3>
-
-                                    <p>{{ result.suspicious }}</p>
-
-                                </div>
-
-
-                                <div class="stat-card undetected">
-
-                                    <h3>Undetected</h3>
-
-                                    <p>{{ result.undetected }}</p>
-
-                                </div>
-
-
-                                <div class="stat-card harmless">
-
-                                    <h3>Harmless</h3>
-
-                                    <p>{{ result.harmless }}</p>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- SOC ANALYST NOTE -->
-
-                        <div class="notice">
-
-                            <strong>SOC Analyst Note:</strong>
-
-                            Detection results are based on external
-                            VirusTotal intelligence. They are not a guarantee
-                            that an indicator is safe or malicious.
-                            Investigate additional context before making
-                            a security decision.
-
-                        </div>
-
-                    {% endif %}
-
-                </section>
-
             {% endif %}
 
-
             <!-- FOOTER -->
-
             <footer class="page-footer">
-
-                <span>
-                    PHISHGUARD // SECURITY OPERATIONS CENTRE
-                </span>
-
-                <span>
-                    EXTERNAL THREAT INTELLIGENCE
-                </span>
-
+                <span>PHISHGUARD // SECURITY OPERATIONS CENTRE</span>
+                <span>EXTERNAL THREAT INTELLIGENCE</span>
             </footer>
 
         </main>
-
     </div>
 
 </body>

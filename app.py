@@ -1,5 +1,6 @@
 
 import os
+import ipaddress
 
 from flask import Flask, render_template, request
 from flask_wtf.csrf import CSRFProtect
@@ -318,6 +319,30 @@ def virustotal_lookup():
                 "Indicator is too long. Maximum allowed length is 2048 characters.",
                 400
             )
+
+        # Prevent private and non-public IP addresses
+        # from being sent to VirusTotal.
+        if indicator_type == "ip":
+
+            try:
+                ip_address = ipaddress.ip_address(indicator)
+
+                if not ip_address.is_global:
+                    result = {
+                        "error": (
+                            "VirusTotal lookup blocked: "
+                            "Private or non-public IP addresses "
+                            "are not sent to external services."
+                        )
+                    }
+
+                    return render_template(
+                        "virustotal.html",
+                        result=result
+                    )
+
+            except ValueError:
+                return "Invalid IP address.", 400
 
         result = get_report(indicator_type, indicator)
 
